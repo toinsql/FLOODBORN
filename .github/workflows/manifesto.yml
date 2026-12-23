@@ -1,0 +1,19 @@
+name: Manifesto
+on:
+  push:
+    branches: [main]
+    paths: ['arquivos/**', 'downloads.tsv', 'montar.py']
+permissions:
+  contents: write
+concurrency: manifesto
+jobs:
+  montar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 montar.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifesto.txt
+          git diff --cached --quiet || (git commit -m "Manifesto" && git push)

@@ -1,0 +1,3 @@
+[client]
+	#O autor do mod recomenda desligar estas telas em pacotes. Quem tem fotossensibilidade: photosensitiveMode = true.
+	disableStartupScreens = true
