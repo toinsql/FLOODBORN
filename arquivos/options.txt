@@ -2,6 +2,7 @@ version:3955
 lang:pt_br
 guiScale:2
 renderDistance:10
+mipmapLevels:2
 resourcePacks:["vanilla","mod_resources","file/Fluid \u0026 Foolish 1.0.1.zip"]
 onboardAccessibility:false
 tutorialStep:none

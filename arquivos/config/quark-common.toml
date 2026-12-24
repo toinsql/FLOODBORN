@@ -1636,7 +1636,7 @@
 		#Switch the armor display to the off hand side and the hand display to the main hand side
 		Invert = false
 		"Shift Left" = 0
-		"Shift Right" = 0
+		"Shift Right" = 62
 		"Enable Main Hand" = true
 		"Enable Off Hand" = true
 		"Enable Armor" = true
