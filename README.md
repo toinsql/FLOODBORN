@@ -10,7 +10,7 @@ Modpack de Minecraft 1.21.1 (NeoForge). O jogo se atualiza sozinho antes de abri
 2. No Prism, clique em *Adicionar instância* → *Importar* e escolha o arquivo.
 3. Clique em *Iniciar*. Na primeira vez ele baixa o pacote inteiro (cerca de 1 GB); depois, só o que mudar.
 
-São 8 GB de memória por padrão. Com menos, mude nas opções da instância.
+São 4 GB de memória por padrão, o certo para notebook de 8 GB. Quem tem mais pode aumentar nas opções da instância.
 
 **Em outro lançador**
 
