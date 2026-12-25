@@ -1,0 +1,13 @@
+name: Soltar arquivos
+on:
+  push:
+    branches: [soltar]
+permissions:
+  contents: write
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release upload arquivos jars/*.jar -R "$GITHUB_REPOSITORY"
