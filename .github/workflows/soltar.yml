@@ -1,13 +1,28 @@
-name: Soltar arquivos
-on:
-  push:
-    branches: [soltar]
-permissions:
-  contents: write
+name: Confere atualizador
+on: { push: { branches: [soltar] } }
+permissions: { contents: read }
 jobs:
-  subir:
+  confere:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - env: { GH_TOKEN: "${{ github.token }}" }
-        run: gh release upload arquivos jars/*.jar -R "$GITHUB_REPOSITORY"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Versao de antes e atualizacao por cima
+        run: |
+          mkdir -p jogador/floodborn saida; cd jogador
+          curl -sL https://github.com/toinsql/FLOODBORN/releases/download/arquivos/atualizador.jar -o floodborn/atualizador.jar
+          echo https://raw.githubusercontent.com/toinsql/FLOODBORN/antes-do-zenith/manifesto.txt > floodborn/manifesto_url.txt
+          java -Djava.awt.headless=true -jar floodborn/atualizador.jar . 2>&1 | tail -4
+          cp floodborn/versao.txt ../saida/v1; ls mods | sort > ../saida/antes; rm floodborn/manifesto_url.txt
+          java -Djava.awt.headless=true -jar floodborn/atualizador.jar . 2>&1 | tail -4
+          ls mods | sort > ../saida/depois
+          echo "VERSAO $(cat ../saida/v1) -> $(cat floodborn/versao.txt)"; echo "MODS $(wc -l < ../saida/antes) -> $(wc -l < ../saida/depois)"; diff ../saida/antes ../saida/depois || true
+          sha512sum mods/tpirateswg* mods/Toin* mods/fighting* mods/zenith* | cut -c1-10,129-
+          curl -sL https://raw.githubusercontent.com/toinsql/FLOODBORN/main/manifesto.txt | awk -F'\t' '$1=="sempre"{print $2"  "$4}' > ../saida/lista; echo "CONFERIDOS $(sha512sum -c ../saida/lista 2>/dev/null | grep -c ': OK') de $(wc -l < ../saida/lista)"
+      - name: Servidor dedicado
+        run: |
+          mkdir -p lar; curl -sL https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar -o lar/instalador.jar
+          export LAR=$PWD/lar P=$PWD/jogador SAIDA=$PWD/saida; bash servidor.sh novo || true
+          cat saida/estado.txt; tail -4 inst.log; grep -aE 'FATAL|Done \(|Exception|TPS|ERROR' srv_novo.log | cut -c1-260 | awk '!v[substr($0,30)]++' | head -60; echo ----; tail -25 srv_novo.log | cut -c1-260
