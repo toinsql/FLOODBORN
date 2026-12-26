@@ -173,6 +173,8 @@ function tudo() {
     }
     if (vitrine) { const sim = onde === 'skins'; vitrine.ligada = sim; if (sim) { const c = conta(); vitrine.vestir(c.pele, c.fina); medir(); } }
 }
+// Quando a placa de video cai, os desenhos pequenos (rosto, skins) se apagam junto: refaz todos.
+$('#mar').addEventListener('webglcontextrestored', () => setTimeout(() => { if (e) { chavePagina = ''; tudo(); } }, 600));
 const medir = () => { const v = $('.vitrine'); if (v) vitrine.tamanho(260, Math.max(180, v.clientHeight - 62)); };
 addEventListener('resize', () => { if (vitrine) medir(); });
 function erro() { if (!e.erro || $('dialog.queda')) return; const d = janela(h('h2', e.erro.texto), h('p', 'Isto foi o que o jogo contou antes de cair:'), h('pre', e.erro.detalhe || 'Nada.'), h('div.botoes', h('button.cinza', { onclick: () => fazer('abrirRegistro') }, 'Ver o registro'), h('button.verde', { onclick: () => d.close() }, 'Entendi'))); d.classList.add('queda'); d.addEventListener('close', () => fazer('limparErro')); }

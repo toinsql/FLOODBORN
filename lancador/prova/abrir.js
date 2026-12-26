@@ -14,6 +14,10 @@ const programa = path.join(saida, win ? 'win-unpacked/FLOODBORN.exe' : 'linux-un
     let texto = ''; for (let k = 0; k < 30 && !/Bem-vindo a bordo/.test(texto); k++) { await new Promise(r => setTimeout(r, 500)); texto = await olha('document.body.innerText'); }
     if (!/Bem-vindo a bordo/.test(texto)) throw new Error('A tela de entrada nao apareceu: ' + texto);
     if (await olha("document.querySelector('#mar').classList.contains('parado')")) throw new Error('O fundo animado nao montou.');
+    // A placa de video larga o desenho e volta: no meio fica a foto do mar, nunca uma tela branca.
+    const caiu = await olha(`(async () => { const m = document.querySelector('#mar'), x = m.getContext('webgl2').getExtension('WEBGL_lose_context'), W = t => new Promise(r => setTimeout(r, t)); x.loseContext(); await W(500);
+        const a = getComputedStyle(m).visibility === 'hidden' && getComputedStyle(document.querySelector('#meio')).backgroundImage.includes('mar-'); x.restoreContext(); await W(2500); return [a, getComputedStyle(m).visibility === 'visible' && !m.getContext('webgl2').isContextLost()]; })()`);
+    if (!caiu[0] || !caiu[1]) throw new Error('O fundo nao aguentou a queda da placa de video: ' + caiu);
     const r = await olha("navio.pedir('offline', 'Marujo', 'capitao')"); if (r.tipo !== 'sem_dono') throw new Error('Offline sem conta devia ser recusado: ' + JSON.stringify(r));
     await new Promise(r => setTimeout(r, 2500));
     fs.writeFileSync(path.join(saida, 'tela.png'), Buffer.from((await pede('Page.captureScreenshot', { format: 'png' })).data, 'base64'));

@@ -33,7 +33,8 @@ button:disabled { cursor: default; }
 
 #meio { position: relative; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; }
 #mar, #cena { position: absolute; inset: 0 0 72px; width: 100%; height: calc(100% - 72px); object-fit: cover; }
-#mar.parado { background: url(arte/mar-tarde.webp) center / cover; }
+#mar.parado { visibility: hidden; }
+#meio { background: #15100f url(arte/mar-tarde.webp) center / cover; } .noite #meio { background-image: url(arte/mar-noite.webp); }
 #cena { transition: opacity .7s; } #cena.some { opacity: 0; }
 #veu { position: absolute; inset: 0; background: #1b1a19; opacity: 0; transition: opacity .25s; pointer-events: none; }
 body[data-pagina=skins] #veu, body[data-pagina=diario] #veu, body[data-pagina=ajustes] #veu { opacity: .9; }

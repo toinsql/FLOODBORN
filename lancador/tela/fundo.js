@@ -82,13 +82,19 @@ export class Fundo {
         this.tela = tela; this.video = video; this.modo = ''; this.olhar = [0, 0]; this.rumo = [0, 0]; this.nasceu = performance.now(); this.ultimo = 0; this.luz = 0; this.barco = 0; this.hora = null; this.cena = Math.floor(Math.random() * CENAS.length);
         addEventListener('mousemove', e => { this.rumo = [e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1]; });
         video.addEventListener('timeupdate', () => { if (this.troca && performance.now() > this.troca) this.passar(); });
-        this.pronto = this.montar().catch(e => { console.error('fundo', e); this.gl = null; tela.classList.add('parado'); });
+        // A placa de video pode largar o desenho no meio (driver que reinicia, memoria cheia). Fica a foto do mar, que esta sempre atras, ate ela voltar.
+        let quedas = 0;
+        const parar = e => { console.error('fundo', e); this.gl = null; tela.classList.add('parado'); };
+        const ligar = () => this.montar().then(() => tela.classList.remove('parado')).catch(parar);
+        tela.addEventListener('webglcontextlost', e => { if (++quedas < 4) e.preventDefault(); parar('a placa de video parou'); });
+        tela.addEventListener('webglcontextrestored', ligar);
+        this.pronto = ligar();
         const anda = agora => { requestAnimationFrame(anda); if (agora - this.ultimo < 31) return; this.ultimo = agora; this.pintar(agora); };
         requestAnimationFrame(anda);
     }
     async montar() {
         const gl = this.tela.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
-        if (!gl) throw new Error('sem WebGL');
+        if (!gl || gl.isContextLost()) throw new Error('sem WebGL');
         const fazer = (tipo, texto) => { const s = gl.createShader(tipo); gl.shaderSource(s, texto); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
         const pr = gl.createProgram(); gl.attachShader(pr, fazer(gl.VERTEX_SHADER, VERTICE)); gl.attachShader(pr, fazer(gl.FRAGMENT_SHADER, FRAGMENTO)); gl.linkProgram(pr);
         if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
@@ -103,7 +109,8 @@ export class Fundo {
             for (const [q, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, q, v);
             gl.uniform1i(u['Sampler' + k], k);
         });
-        this.gl = gl; this.u = u;
+        if (gl.isContextLost()) throw new Error('a placa de video parou');
+        this.gl = gl; this.u = u; this.luz = 0;
     }
     /** hora (segue o relogio, como no jogo), tarde, noite ou cenas. Durante a instalacao passam as cenas. */
     mostrar(modo) {
@@ -126,7 +133,7 @@ export class Fundo {
         if (this.tela.width !== w || this.tela.height !== h) { this.tela.width = w; this.tela.height = h; }
         const t = calma.matches ? 12 : (agora - this.nasceu) / 1000 + 12, u = this.u, rel = new Date().getHours();
         const quer = this.modo === 'tarde' ? 1 : this.modo === 'noite' ? 0 : rel >= 5 && rel < 20 ? 1 : 0;
-        this.hora = this.hora == null ? quer : this.hora + (quer - this.hora) * .06;
+        document.body.classList.toggle('noite', !quer); this.hora = this.hora == null ? quer : this.hora + (quer - this.hora) * .06;
         for (const i of [0, 1]) this.olhar[i] += ((calma.matches ? 0 : this.rumo[i]) - this.olhar[i]) * .05;
         this.luz += (1 - this.luz) * .06;
         gl.viewport(0, 0, w, h);
