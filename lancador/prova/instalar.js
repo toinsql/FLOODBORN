@@ -11,7 +11,9 @@ const { nossa } = require('../nucleo/lugares'), jogo = require('../nucleo/jogo')
     const p = await jogo.preparar(lugar, visto.neoforge, passo);
     console.log(await pacote.atualizar(lugar, p.java, path.join(__dirname, '../../atualizador.jar'), passo, (a, b) => passo('Pacote', a, b)));
     if (process.argv[3] !== '--abrir') return;
-    const nome = process.argv[4] || 'Marujo';
+    const nome = process.argv[4] || 'Marujo', fml = path.join(lugar.jogo, 'config/fml.toml');
+    // A janela de carregamento do NeoForge abre antes de procurar os mods, e sem placa de video ela para tudo.
+    if (process.argv[5] === '--conferir') await fs.writeFile(fml, (await fs.readFile(fml, 'utf8')).replace(/^earlyWindowControl\s*=.*$/m, 'earlyWindowControl = false'));
     const filho = await jogo.abrir(lugar, p, { nome, uuid: contas.uuidDe(nome) });
     console.log('processo', filho.pid);
     filho.on('exit', c => console.log('saiu com', c));
