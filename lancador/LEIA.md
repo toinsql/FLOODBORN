@@ -2,17 +2,13 @@
 
 Feito em Electron. Não usa o Prism: baixa o Java e o Minecraft da Mojang, roda o instalador oficial do NeoForge (a versão de `servidor/neoforge.txt`, que chega pelo manifesto) e chama o mesmo `atualizador.jar` para o pacote.
 
-## Falta uma coisa: liberar "Entrar com a Microsoft"
+## O cadastro na Microsoft
 
-A Microsoft exige que cada launcher tenha o próprio cadastro, em nome de quem o publica. É grátis e só você pode fazer:
+"Entrar com a Microsoft" usa o cadastro `FLOODBORN Launcher`, feito em [portal.azure.com](https://portal.azure.com) → *App registrations*. O *Application (client) ID* dele está em `lancador/ajustes.json` e não é segredo. O *Directory (tenant) ID*, da mesma página, não serve.
 
-1. Entre em [portal.azure.com](https://portal.azure.com) → *App registrations* → *New registration*.
-2. Nome: `FLOODBORN Launcher`. Tipo de conta: **Personal Microsoft accounts only**.
-3. *Redirect URI*: escolha **Mobile and desktop applications** e escreva `http://localhost`.
-4. Copie o *Application (client) ID* para `clienteMicrosoft`, em `lancador/ajustes.json`. Ele não é segredo.
-5. Peça a liberação do Minecraft para esse ID em [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid). Até aprovarem, a Mojang recusa o login e o launcher explica isso na tela.
-
-Enquanto isso, a entrada é pela conta do Prism ou do launcher do Minecraft que já esteja no computador.
+- Tipo de conta: **Personal Microsoft accounts only**.
+- *Authentication*: `http://localhost` em **Mobile and desktop applications**.
+- O Minecraft só aceita o login depois que a Mojang libera esse ID, pedido em [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid). Até lá, o launcher explica isso na tela, e a entrada é pela conta do Prism ou do launcher do Minecraft que já esteja no computador. Quando liberarem, passa a funcionar sem versão nova.
 
 ## Contas
 
