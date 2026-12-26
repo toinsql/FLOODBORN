@@ -23,27 +23,48 @@ Ajuda bastante: jogar com o carregador na tomada, fechar o navegador e ter dois 
 1. Instale o NeoForge `21.1.268` para a 1.21.1 com o Java 21.
 2. Baixe o `atualizador.jar` na página de versões e coloque dentro da pasta `floodborn` da pasta do jogo.
 3. Na pasta do jogo, rode `java -jar floodborn/atualizador.jar .` e espere terminar.
-4. Abra o jogo. Quando sair novidade, o menu avisa, baixa e pede para reabrir.
+4. Abra o jogo.
+
+**Quando sai novidade**
+
+Antes de abrir, o jogo se atualiza (no Prism). Se a novidade sai com ele aberto, o menu baixa, conta 10 segundos, fecha, troca os arquivos e **abre de novo sozinho**. `Esc` deixa para depois. No Prism e no lançador oficial a volta é automática; nos que não permitem, um aviso pede para abrir de novo.
 
 ## Cuidar do pacote
 
-Tudo o que chega à `main` vai para todos os jogadores na próxima vez que abrirem o jogo.
+Nada chega aos jogadores sem prova: a cada mudança o GitHub baixa o pacote como um jogador, procura mod repetido ou faltando e liga um servidor de verdade. Passou, libera para todos em uns 3 minutos, e o servidor se atualiza sozinho. Não passou, você recebe um e-mail e todos continuam na versão de antes.
+
+### Pelo site, até do celular
+
+Aba [**Actions**](https://github.com/toinsql/FLOODBORN/actions/workflows/pacote.yml) → **Mexer no pacote** → **Run workflow**:
+
+| Fazer | Em "qual" |
+|---|---|
+| adicionar ou trocar | O link da página do mod no Modrinth. O que ele precisar entra junto |
+| remover | O nome do mod |
+| atualizar | O nome do mod: vai para a versão mais nova |
+| ver novidades | Nada. Lista o que tem versão mais nova |
+
+Também servem o endereço direto do CurseForge (`mediafilez.forgecdn.net`) e o de um arquivo anexado a uma versão no GitHub. **Mod seu:** arraste o JAR na página da versão [`arquivos`](https://github.com/toinsql/FLOODBORN/releases/edit/arquivos), salve, copie o link dele e use *adicionar*.
+
+### Pelo computador
+
+Dois cliques em **`ATUALIZAR.bat`** abrem um menu com o mesmo, mais comparar com uma instância do Prism. Dá para arrastar JARs para cima dele. Precisa de [Python](https://www.python.org/downloads/), [git](https://git-scm.com) e [gh](https://cli.github.com).
+
+### O resto
 
 | Quero | Faço |
 |---|---|
 | Mudar um ajuste | Coloco o arquivo em `arquivos/`, no mesmo caminho da pasta do jogo |
-| Pôr um mod pelo site do GitHub | Acrescento uma linha em `downloads.tsv` com o endereço oficial |
-| Tirar um mod | Apago a linha dele em `downloads.tsv` |
 | Pôr um navio no porto | No jogo, como administrador, `/floodborn navios` e arrasto o `.nbt` para a janela |
 | Pôr o endereço do servidor | Escrevo em `arquivos/config/tpirateswg/floodborn.json`, no campo `servidor` |
+| Provar num computador só | No `ATUALIZAR.bat`, *Publicar só para o canal de teste*. Ele mostra o que escrever em `floodborn/manifesto_url.txt`; apagar esse arquivo volta ao normal |
+| Mexer no atualizador ou no servidor | Fontes em `atualizador/`; depois, `python3 atualizador/montar.py` |
 
-O `manifesto.txt` é refeito sozinho a cada mudança. Quem já tem o pacote recebe só a diferença. Mods e ajustes que a pessoa colocou por conta própria não são tocados, e as preferências (`options.txt`, shaders, voz) só entram na primeira vez.
+O `manifesto.txt` é refeito sozinho. Quem já tem o pacote recebe só a diferença. Mods e ajustes que a pessoa colocou por conta própria não são tocados, e as preferências (`options.txt`, shaders, voz) só entram na primeira vez.
 
-Para provar uma versão num computador só, antes de todo mundo receber: `python3 teste.py` explica o canal de teste.
+Trocar a versão do NeoForge ainda é manual nos jogadores: `servidor/neoforge.txt` muda só o servidor.
 
-Para montar o servidor, veja [servidor/LEIA.md](servidor/LEIA.md).
-
-Quem trabalha no projeto usa `tools/fb_pacote.py`, que lê a instância do Prism e refaz a lista inteira.
+Para ter um servidor, veja [servidor/LEIA.md](servidor/LEIA.md).
 
 ## De quem é o quê
 

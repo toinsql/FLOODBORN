@@ -48,7 +48,8 @@ record Volta(List<String> command, String launcher) {
         // O Java corta comandos longos no Linux; o do Minecraft passa de dez mil letras.
         var proc = Path.of("/proc/" + pid + "/cmdline");
         if (Files.exists(proc)) {
-            var all = new ArrayList<>(Arrays.asList(Files.readString(proc).split("\0")));
+            var all = new ArrayList<>(Arrays.asList(Files.readString(proc).split("\0", -1)));
+            all.removeLast();
             game.info().command().ifPresent(c -> all.set(0, c));
             return all;
         }
