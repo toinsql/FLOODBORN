@@ -1,0 +1,5 @@
+[
+  { "data": "26/12/2026", "titulo": "O FLOODBORN tem launcher próprio", "texto": "Agora é só abrir e jogar. O launcher baixa o Java, o NeoForge e o pacote sozinho, aproveita a conta do Prism ou do launcher do Minecraft e tem um guarda-roupa de skins que aparecem para todo mundo no servidor.", "imagem": "arte/cena-aurora.jpg" },
+  { "data": "26/12/2026", "titulo": "O jogo reinicia sozinho", "texto": "Quando sai novidade com o jogo aberto, o menu baixa, conta dez segundos, troca os arquivos e abre de novo. Esc deixa para depois. O servidor também se atualiza sozinho.", "imagem": "arte/cena-proa.jpg" },
+  { "data": "25/12/2026", "titulo": "Batalha final do Zenith", "texto": "A última batalha chegou, com Sable Seas 0.14.0, Fighting Arts renovado e telas finais com cenas do jogo. Também há ajustes gráficos prontos para notebooks de 8 GB.", "imagem": "arte/cena-frota.jpg" }
+]

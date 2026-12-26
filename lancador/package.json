@@ -1,0 +1,94 @@
+{
+  "name": "floodborn-lancador",
+  "productName": "FLOODBORN",
+  "version": "1.0.0",
+  "description": "O launcher do FLOODBORN: A Nova Era dos Piratas",
+  "author": "Toin",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "principal.js",
+  "homepage": "https://github.com/toinsql/FLOODBORN",
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans": "6.0.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "skinview3d": "3.4.2",
+    "three": "0.188.0"
+  },
+  "scripts": {
+    "montar": "esbuild tela/tela.js --bundle --format=esm --minify --target=chrome130 --outfile=tela/pronto.js",
+    "abrir": "npm run -s montar && electron .",
+    "provar": "node --test prova/*.test.js",
+    "pacote": "npm run -s montar && electron-builder --publish never"
+  },
+  "build": {
+    "appId": "br.floodborn.lancador",
+    "productName": "FLOODBORN",
+    "artifactName": "FLOODBORN-launcher.${ext}",
+    "directories": {
+      "output": "saida",
+      "buildResources": "construir"
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "en-US"
+    ],
+    "files": [
+      "principal.js",
+      "ponte.js",
+      "ajustes.json",
+      "novidades.json",
+      "nucleo/**",
+      "tela/**",
+      "!tela/{tela,fundo,boneco}.js",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "../atualizador.jar",
+        "to": "atualizador.jar"
+      }
+    ],
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/toinsql/FLOODBORN/releases/download/arquivos"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "tela/arte/icone.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": "always",
+      "shortcutName": "FLOODBORN",
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "tela/arte/icone.png",
+      "category": "Game"
+    }
+  }
+}

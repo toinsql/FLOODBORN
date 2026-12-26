@@ -1,0 +1,22 @@
+'use strict';
+// Abre o programa montado, numa pasta vazia, e confere se a tela aparece e responde. Escreve saida/tela.png.
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { spawn } = require('node:child_process');
+const saida = path.join(__dirname, '../saida'), win = process.platform === 'win32', pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'fb-'));
+const programa = path.join(saida, win ? 'win-unpacked/FLOODBORN.exe' : 'linux-unpacked/floodborn-lancador'), porta = 9333;
+(async () => {
+    const p = spawn(programa, [`--remote-debugging-port=${porta}`, '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'], { env: { ...process.env, FLOODBORN_PASTA: pasta }, stdio: 'inherit' });
+    let alvo; for (let k = 0; k < 60 && !alvo; k++) { await new Promise(r => setTimeout(r, 1000)); alvo = await fetch(`http://127.0.0.1:${porta}/json`).then(r => r.json()).then(l => l.find(t => t.url.startsWith('floodborn://tela/')), () => null); }
+    if (!alvo) throw new Error('A janela nao abriu.');
+    const s = new WebSocket(alvo.webSocketDebuggerUrl); await new Promise((ok, erro) => { s.onopen = ok; s.onerror = erro; });
+    let n = 0; const espera = new Map(); s.onmessage = m => { const j = JSON.parse(m.data); espera.get(j.id)?.(j.result); };
+    const pede = (method, params) => new Promise(ok => { espera.set(++n, ok); s.send(JSON.stringify({ id: n, method, params })); });
+    const olha = async js => (await pede('Runtime.evaluate', { expression: js, awaitPromise: true, returnByValue: true })).result.value;
+    let texto = ''; for (let k = 0; k < 30 && !/Bem-vindo a bordo/.test(texto); k++) { await new Promise(r => setTimeout(r, 500)); texto = await olha('document.body.innerText'); }
+    if (!/Bem-vindo a bordo/.test(texto)) throw new Error('A tela de entrada nao apareceu: ' + texto);
+    if (await olha("document.querySelector('#mar').classList.contains('parado')")) throw new Error('O fundo animado nao montou.');
+    const r = await olha("navio.pedir('offline', 'Marujo', 'capitao')"); if (r.tipo !== 'sem_dono') throw new Error('Offline sem conta devia ser recusado: ' + JSON.stringify(r));
+    await new Promise(r => setTimeout(r, 2500));
+    fs.writeFileSync(path.join(saida, 'tela.png'), Buffer.from((await pede('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    if (!fs.existsSync(path.join(path.dirname(programa), 'resources/atualizador.jar'))) throw new Error('Faltou o atualizador.jar.');
+    console.log('O launcher montado abre e responde.'); p.kill(); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

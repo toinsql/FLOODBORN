@@ -1,0 +1,58 @@
+name: Launcher
+# Prova o launcher no Windows e no Linux e monta os instaladores. Na main, quando a versao do lancador/package.json e nova, publica: quem ja tem o
+# launcher recebe sozinho.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['lancador/**', 'atualizador.jar', '.github/workflows/lancador.yml']
+permissions:
+  contents: read
+jobs:
+  montar:
+    strategy: { fail-fast: false, matrix: { onde: [windows-latest, ubuntu-latest] } }
+    runs-on: ${{ matrix.onde }}
+    timeout-minutes: 25
+    defaults: { run: { working-directory: lancador, shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: lancador/package-lock.json }
+      - run: npm ci
+      - run: npm run provar
+      - name: Montar o instalador
+        run: npm run pacote
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Abrir o programa montado
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} node prova/abrir.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: launcher-${{ runner.os }}
+          path: |
+            lancador/saida/FLOODBORN-launcher.exe
+            lancador/saida/FLOODBORN-launcher.exe.blockmap
+            lancador/saida/FLOODBORN-launcher.AppImage
+            lancador/saida/latest*.yml
+            lancador/saida/tela.png
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    needs: montar
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    concurrency: publicar-launcher
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@v4
+        with: { path: pronto, merge-multiple: true }
+      - name: Publicar se a versao for nova
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          nova=$(node -p "require('./lancador/package.json').version")
+          velha=$(gh release download arquivos -p latest.yml -O - 2>/dev/null | sed -n 's/^version: *//p' || true)
+          if [ "$nova" = "$velha" ]; then echo "O launcher $nova ja esta publicado. Para sair um novo, suba a versao em lancador/package.json." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          cd pronto && rm -f tela.png
+          # Os latest*.yml vao por ultimo: eles avisam os launchers instalados, que ja encontram o arquivo novo no lugar.
+          gh release upload arquivos $(ls | grep -v '\.yml$') --clobber
+          gh release upload arquivos latest*.yml --clobber
+          echo "Launcher $nova publicado." | tee -a "$GITHUB_STEP_SUMMARY"

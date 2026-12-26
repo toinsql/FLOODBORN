@@ -4,7 +4,17 @@ Modpack de Minecraft 1.21.1 (NeoForge). O jogo se atualiza sozinho antes de abri
 
 ## Jogar
 
-**No Prism Launcher (recomendado)**
+**No launcher do FLOODBORN (recomendado)**
+
+1. Baixe o `FLOODBORN-launcher.exe` na [página de versões](https://github.com/toinsql/FLOODBORN/releases/latest) (no Linux, o `.AppImage`).
+2. Abra e entre uma vez com uma conta que tenha o Minecraft. Se você já usa o Prism ou o launcher do Minecraft neste computador, a conta aparece pronta para escolher.
+3. Clique em *Instalar*. Ele baixa o Java, o NeoForge e o pacote (cerca de 2 GB); depois, só o que mudar.
+
+Dali em diante dá para jogar offline com o nome que quiser (*menu da conta* → *Criar pirata offline*) e trocar a skin na aba *Skins*: ela vai para o jogo e todos veem no servidor. Quem jogava pelo Prism pode trazer mundos e ajustes com um clique.
+
+O Windows pode avisar que não conhece o programa, porque ele não tem assinatura paga: *Mais informações* → *Executar assim mesmo*.
+
+**No Prism Launcher**
 
 1. Baixe o `FLOODBORN-prism.zip` na [página de versões](https://github.com/toinsql/FLOODBORN/releases/latest).
 2. No Prism, clique em *Adicionar instância* → *Importar* e escolha o arquivo.
@@ -27,7 +37,7 @@ Ajuda bastante: jogar com o carregador na tomada, fechar o navegador e ter dois 
 
 **Quando sai novidade**
 
-Antes de abrir, o jogo se atualiza (no Prism). Se a novidade sai com ele aberto, o menu baixa, conta 10 segundos, fecha, troca os arquivos e **abre de novo sozinho**. `Esc` deixa para depois. No Prism e no lançador oficial a volta é automática; nos que não permitem, um aviso pede para abrir de novo.
+Antes de abrir, o jogo se atualiza (no Prism). Se a novidade sai com ele aberto, o menu baixa, conta 10 segundos, fecha, troca os arquivos e **abre de novo sozinho**. `Esc` deixa para depois. No launcher do FLOODBORN, no Prism e no lançador oficial a volta é automática; nos que não permitem, um aviso pede para abrir de novo.
 
 ## Cuidar do pacote
 
@@ -60,6 +70,7 @@ Dois cliques em **`ATUALIZAR.bat`** abrem um menu com o mesmo, mais comparar com
 | Pôr um navio no porto | No jogo, como administrador, `/floodborn navios` e arrasto o `.nbt` para a janela |
 | Pôr o endereço do servidor | Escrevo em `arquivos/config/tpirateswg/floodborn.json`, no campo `servidor` |
 | Provar num computador só | No `ATUALIZAR.bat`, *Publicar só para o canal de teste*. Ele mostra o que escrever em `floodborn/manifesto_url.txt`; apagar esse arquivo volta ao normal |
+| Mexer no launcher | Pasta `lancador/`: veja [lancador/LEIA.md](lancador/LEIA.md) |
 | Mexer no atualizador ou no servidor | Fontes em `atualizador/`; depois, `python3 atualizador/montar.py` |
 
 O `manifesto.txt` é refeito sozinho. Quem já tem o pacote recebe só a diferença. Mods e ajustes que a pessoa colocou por conta própria não são tocados, e as preferências (`options.txt`, shaders, voz) só entram na primeira vez.
