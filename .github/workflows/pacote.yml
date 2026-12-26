@@ -1,0 +1,72 @@
+name: Mexer no pacote
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.fazer, inputs.qual) || github.event.head_commit.message }}
+# Dois jeitos de chegar aqui: o formulario (botao "Run workflow") ou qualquer mudanca que chega a main.
+# A mudanca so chega aos jogadores e ao servidor quando o manifesto.txt e gravado, no fim, depois da prova.
+on:
+  workflow_dispatch:
+    inputs:
+      fazer:
+        description: O que fazer
+        type: choice
+        options: [adicionar ou trocar, remover, atualizar, ver novidades, publicar de novo]
+      qual:
+        description: "Link do mod (adicionar) ou nome (remover, atualizar). Varios: separe com virgula"
+        type: string
+      so_tela:
+        description: So serve na tela (o servidor nao usa). O Modrinth ja informa sozinho
+        type: boolean
+      sem_prova:
+        description: Pular a prova do servidor (mais rapido, sem garantia)
+        type: boolean
+  push:
+    branches: [main, teste, claude/peaceful-mayer-apg1vf]
+    paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'instancia/**', '.github/workflows/pacote.yml']
+permissions:
+  contents: write
+concurrency: pacote-${{ github.ref }}
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      # O historico inteiro diz em que commit cada arquivo ficou como esta. ref: a ponta do ramo, mesmo que tenha andado enquanto isto esperava.
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Fazer o pedido
+        if: github.event_name == 'workflow_dispatch'
+        env: { FAZER: '${{ inputs.fazer }}', QUAL: '${{ inputs.qual }}', TELA: "${{ inputs.so_tela && '--so-tela' || '' }}" }
+        run: |
+          case "$FAZER" in
+            adicionar*) python3 pacote.py adicionar "$QUAL" $TELA ;;
+            remover) python3 pacote.py remover "$QUAL" ;;
+            atualizar) python3 pacote.py atualizar "$QUAL" ;;
+            ver*) python3 pacote.py novidades | tee -a "$GITHUB_STEP_SUMMARY"; echo SO_VER=1 >> "$GITHUB_ENV" ;;
+          esac
+          echo "RESUMO=$(python3 pacote.py resumo)" >> "$GITHUB_ENV"
+          python3 pacote.py anexos
+      - name: Montar o manifesto
+        if: env.SO_VER != '1'
+        run: python3 montar.py
+      - name: Provar (jogador e servidor de verdade)
+        if: env.SO_VER != '1'
+        run: python3 servidor/provar.py /tmp/prova ${{ inputs.sem_prova && '--so-jogador' || '' }}
+      - name: Liberar
+        if: env.SO_VER != '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads.tsv manifesto.txt CREDITOS.md servidor/so_tela.txt arquivos
+          git diff --cached --quiet && { echo "Nada mudou." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+          git commit -qm "${RESUMO:+Pacote: }${RESUMO:-Manifesto}"
+          git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"
+          echo "Liberado: $(head -1 manifesto.txt | cut -f3). O jogo e o servidor recebem em ate cinco minutos." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Trocar os instaladores da pagina de versoes
+        if: env.SO_VER != '1' && github.ref == 'refs/heads/main'
+        run: |
+          (cd instancia && zip -qr ../FLOODBORN-prism.zip .)
+          gh release upload arquivos FLOODBORN-prism.zip atualizador.jar servidor.jar --clobber

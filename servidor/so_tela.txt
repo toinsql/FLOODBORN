@@ -1,0 +1,16 @@
+# Comeco do nome dos mods que so desenham ou mexem em menu: o servidor nao baixa estes. O pacote.py acrescenta sozinho quando o Modrinth informa.
+# ModpackUtils e mcqoy derrubam a abertura do servidor.
+Controlling-
+appleskin-
+bettercombat-punchy-fix-
+chat_heads-
+cinematic-delight-
+emiffect-
+iris-
+nowheel-
+punchy-
+sodium-
+sounds-
+visualhealth-
+ModpackUtils-
+mcqoy-

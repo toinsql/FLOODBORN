@@ -1,1 +1,3 @@
 .anexos/
+.ignorar.txt
+__pycache__/
