@@ -34,7 +34,8 @@ jobs:
     steps:
       # O historico inteiro diz em que commit cada arquivo ficou como esta. ref: a ponta do ramo, mesmo que tenha andado enquanto isto esperava.
       - uses: actions/checkout@v4
-        with: { fetch-depth: 0, ref: '${{ github.ref_name }}' }
+        timeout-minutes: 5
+        with: { fetch-depth: 0, filter: 'blob:none', ref: '${{ github.ref_name }}' }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - name: Fazer o pedido

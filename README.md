@@ -44,6 +44,8 @@ Aba [**Actions**](https://github.com/toinsql/FLOODBORN/actions/workflows/pacote.
 | atualizar | O nome do mod: vai para a versão mais nova |
 | ver novidades | Nada. Lista o que tem versão mais nova |
 
+Vários de uma vez: separe com vírgula. Espere um pedido terminar antes de mandar o próximo: o GitHub guarda só um na fila e descarta os outros.
+
 Também servem o endereço direto do CurseForge (`mediafilez.forgecdn.net`) e o de um arquivo anexado a uma versão no GitHub. **Mod seu:** arraste o JAR na página da versão [`arquivos`](https://github.com/toinsql/FLOODBORN/releases/edit/arquivos), salve, copie o link dele e use *adicionar*.
 
 ### Pelo computador
