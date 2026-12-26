@@ -43,28 +43,29 @@ def projeto(url): m = re.search(r'modrinth\.com/data/(\w+)/', url); return m and
 
 def raiz(n):
     """Nome do mod sem a versao: sable-neoforge-1.2.jar e sable-neoforge-1.3.jar dao o mesmo."""
-    return re.split(r'[-_ +.]+v?\d', re.sub(r'\.(jar|zip)$', '', n).lower(), maxsplit=1)[0].replace('_', '-')
+    return re.split(r'[-_ +.]+v?\d', re.sub(r'\.(jar|zip)$', '', n).lower(), maxsplit=1)[0].translate(str.maketrans('_ .', '---'))
 
 # ---- Mudar a lista -----------------------------------------------------------------------------------------------------
 
 def creditos(sai, entra=None):
     """entra = (nome, pagina, arquivo)."""
     ls = CREDITOS.read_text(encoding='utf8').splitlines()
-    ls = [l for l in ls if not (l.startswith('| [') and any(f'`{s}`' in l for s in sai))]
+    velhas = [k for k, l in enumerate(ls) if l.startswith('| [') and any(f'`{s}`' in l for s in sai)]
     if entra:
-        i = max((k for k, l in enumerate(ls) if l.startswith('| [')), default=len(ls) - 1) + 1
-        c = next(k for k, l in enumerate(ls) if l.startswith('## Baixados'))
-        tabela = [l for l in ls[c:i] if l.startswith('| [')] + [f"| [{entra[0].replace('|', '/')}]({entra[1]}) | `{entra[2]}` |"]
-        ls = [l for k, l in enumerate(ls) if not (k > c and l.startswith('| ['))]
-        while ls and not ls[-1].strip(): ls.pop()
-        ls += sorted(tabela, key=lambda l: l[3:].lower())
+        nova = f"| [{entra[0].replace('|', '/')}]({entra[1]}) | `{entra[2]}` |"
+        if velhas: ls[velhas.pop(0)] = nova
+        else:
+            tabela = [k for k, l in enumerate(ls) if l.startswith('| [')]
+            i = next((k for k in tabela if ls[k][3:].lower() > nova[3:].lower()), tabela[-1] + 1)
+            ls.insert(i, nova); velhas = [k + (k >= i) for k in velhas]
+    ls = [l for k, l in enumerate(ls) if k not in velhas]
     CREDITOS.write_text('\n'.join(ls) + '\n', encoding='utf8', newline='\n')
 
 def poe(linha, titulo=None, pagina=None, so_tela=False):
     """Poe a linha no lugar da versao anterior do mesmo mod, se havia."""
     linhas = ler(); pasta = linha[3].split('/')[0]; pr = projeto(linha[4])
     velhas = [l for l in linhas if l[3].startswith(pasta + '/') and (l[3] == linha[3] or pr and projeto(l[4]) == pr or raiz(nome(l)) == raiz(nome(linha)))]
-    if any(l == linha for l in velhas): print(f'  = {nome(linha)} ja esta no pacote'); return False
+    if any(l[1] == linha[1] for l in linhas if l[3].startswith(pasta + '/')): print(f'  = {nome(linha)} ja esta no pacote'); return False
     for l in velhas: print(f'  - sai   {nome(l)}')
     # Arquivo pequeno posto a mao em arquivos/ tambem sai, senao o jogo abriria com dois.
     for p in (R / 'arquivos' / pasta).glob('*'):
@@ -95,6 +96,11 @@ def do_modrinth(ident, versao=None, so_tela=False, vistos=None):
         todas = modrinth(f"project/{p['id']}/version?" + urllib.parse.urlencode(q))
         if not todas: raise Erro(f"{p['title']} nao tem versao para {'NeoForge ' if tipo == 'mod' else ''}{MC}")
         v = next((x for x in todas if x['version_type'] == 'release'), todas[0])
+        # O pacote pode usar uma versao mais nova que a ultima final: pedir o mod de novo nao pode voltar para tras.
+        ja = next((l for l in ler() if projeto(l[4]) == p['id']), None)
+        if ja:
+            a = modrinth(f'version_file/{ja[1]}?algorithm=sha512')
+            if a['date_published'] >= v['date_published']: print(f"  = {p['title']} ja esta no pacote, na versao {a['version_number']}. Para outra, use o link da versao"); return
         if v['version_type'] != 'release': print(f"  ! {p['title']}: so existe versao {v['version_type']}")
     f = next((x for x in v['files'] if x['primary']), v['files'][0]); pasta, modo = PASTAS[tipo]
     tela = so_tela or p.get('server_side') == 'unsupported' or v.get('environment', '').startswith('client_only')
@@ -147,6 +153,8 @@ def acha(texto):
     return certos[0]
 
 def remover(texto):
+    solto = [p for p in (R / 'arquivos/mods').glob('*.jar') if texto.strip().lower() in (p.name.lower(), raiz(p.name))]
+    if solto: solto[0].unlink(); print(f'  - sai   {solto[0].name}'); return
     l = acha(texto); gravar([x for x in ler() if x != l]); creditos([nome(l)]); print(f'  - sai   {nome(l)}')
 
 def novas(linhas):

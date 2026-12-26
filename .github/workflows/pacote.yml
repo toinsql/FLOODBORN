@@ -1,5 +1,5 @@
 name: Mexer no pacote
-run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.fazer, inputs.qual) || github.event.head_commit.message }}
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('{0} {1}', inputs.fazer, inputs.qual) || 'Conferir e liberar' }}
 # Dois jeitos de chegar aqui: o formulario (botao "Run workflow") ou qualquer mudanca que chega a main.
 # A mudanca so chega aos jogadores e ao servidor quando o manifesto.txt e gravado, no fim, depois da prova.
 on:
