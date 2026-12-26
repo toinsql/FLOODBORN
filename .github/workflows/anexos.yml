@@ -1,0 +1,37 @@
+name: Anexos
+# Leva os JARs de teste/ para a versao "arquivos". Nao toca na main, nao apaga e nao substitui: o que ja esta la so e conferido.
+on:
+  push:
+    branches: ['claude/elegant-cannon-4qsfz2']
+    paths: ['teste/*.jar', '.github/workflows/anexos.yml']
+permissions:
+  contents: write
+concurrency: anexos
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          cd teste
+          for f in *.jar; do
+            h=$(sha512sum "$f" | cut -c1-128)
+            [[ "$f" =~ ^[0-9a-f]{10}-[A-Za-z0-9._-]+\.jar$ && "${f:0:10}" == "${h:0:10}" ]] || { echo "nome nao bate com a assinatura: $f"; exit 1; }
+            grep -qP "^[a-z]+\t$h\t" manifesto.txt || { echo "fora do manifesto: $f"; exit 1; }
+          done
+          tem=$(gh release view arquivos --json assets --jq '.assets[].name')
+          for f in *.jar; do
+            grep -qxF "$f" <<<"$tem" && echo "ja estava: $f" || gh release upload arquivos "$f"
+          done
+          mkdir ../volta
+          for f in *.jar; do
+            gh release download arquivos -p "$f" -D ../volta
+            cmp "$f" "../volta/$f" && echo "conferido: $f"
+          done
