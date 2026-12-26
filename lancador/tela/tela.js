@@ -69,7 +69,7 @@ function novoPirata() {
 }
 
 // ---- Paginas ------------------------------------------------------------------------------------------------------------
-const letreiro = () => h('div.letreiro', h('img', { src: 'arte/logo.png', alt: 'FLOODBORN' }), h('div.faixa.pixel', 'A Nova Era dos Piratas'), h('div.frase.pixel', { 'aria-hidden': 'true' }, frase));
+const letreiro = () => h('div.letreiro', h('img', { src: 'arte/logo.png', alt: 'FLOODBORN, A Nova Era dos Piratas' }), h('div.frase.pixel', { 'aria-hidden': 'true' }, frase));
 function bloco(tipo) { const c = h('canvas.selo'); c.width = c.height = 8; const g = c.getContext('2d'); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const k = (x * 7 + y * 13 + x * y) % 5 * 5; g.fillStyle = tipo === 'prism' ? `hsl(${(x + y) * 24} 70% ${48 + k / 2}%)` : y < 2 + (x * 5 % 3 === 0) ? `hsl(98 45% ${36 + k / 2}%)` : `hsl(25 38% ${28 + k / 2}%)`; g.fillRect(x, y, 1, 1); } return c; }
 
 function embarque() {
