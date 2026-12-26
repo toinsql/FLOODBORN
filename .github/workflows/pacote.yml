@@ -19,7 +19,7 @@ on:
         description: Pular a prova do servidor (mais rapido, sem garantia)
         type: boolean
   push:
-    branches: [main, teste, claude/peaceful-mayer-apg1vf]
+    branches: [main, teste]
     paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'instancia/**', '.github/workflows/pacote.yml']
 permissions:
   contents: write

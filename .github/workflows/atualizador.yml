@@ -3,7 +3,7 @@ name: Prova do atualizador
 on:
   workflow_dispatch:
   push:
-    paths: ['atualizador/**', 'atualizador.jar', '.github/workflows/atualizador.yml']
+    paths: ['atualizador/**', 'atualizador.jar', 'pacote.py', 'ATUALIZAR.bat', '.github/workflows/atualizador.yml']
 permissions:
   contents: read
 jobs:
@@ -18,8 +18,11 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - run: python atualizador/prova/provar.py
         env: { PYTHONUTF8: '1' }
-      - if: runner.os == 'Windows'
+      - name: ATUALIZAR.bat
+        if: runner.os == 'Windows'
+        shell: cmd
         run: |
-          echo 0 | cmd /c ATUALIZAR.bat
-          cmd /c "ATUALIZAR.bat novidades < nul"
-        shell: bash
+          (echo 4& echo 0& echo.) > entrada.txt
+          call ATUALIZAR.bat < entrada.txt > saida.txt
+          type saida.txt
+          findstr /C:"com versao mais nova" saida.txt
