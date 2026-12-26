@@ -1,0 +1,20 @@
+name: Prova do instalador (temporario)
+on: { push: { branches: [claude/gifted-einstein-pocbur], paths: ['prova-instalador/**'] } }
+permissions: { contents: read, actions: read }
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      # A 1.0.1 ja saiu da pagina de versoes; o instalador dela ficou guardado na montagem.
+      - run: gh run download 51979056634 -n launcher-Windows -D velho
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+      - run: node prova-instalador/prova.js velho/FLOODBORN-launcher.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: fotos-instalador, path: fotos }
