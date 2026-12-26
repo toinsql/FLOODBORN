@@ -22,7 +22,6 @@ jobs:
         if: runner.os == 'Windows'
         shell: cmd
         run: |
-          (echo 4& echo 0& echo.) > entrada.txt
-          call ATUALIZAR.bat < entrada.txt > saida.txt
+          call ATUALIZAR.bat novidades < nul > saida.txt
           type saida.txt
           findstr /C:"com versao mais nova" saida.txt
