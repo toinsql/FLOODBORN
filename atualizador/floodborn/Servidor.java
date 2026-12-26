@@ -256,7 +256,7 @@ public final class Servidor {
             } catch (IOException e) { /* fechou */ }
         }, "saida");
         pump.setDaemon(true); pump.start();
-        long gap = Duration.ofMinutes(option("conferir_minutos", 1, 1)).toNanos(), next = System.nanoTime() + gap;
+        long gap = Duration.ofMinutes(option("conferir_minutos", 1, 1)).toNanos(), next = 0;
         while (game.isAlive()) {
             var l = typed.poll(500, TimeUnit.MILLISECONDS);
             boolean now = false;
@@ -266,6 +266,8 @@ public final class Servidor {
                 case "reiniciar" -> { return restart("O servidor vai reiniciar", "O servidor está reiniciando. Volte em alguns minutos."); }
                 default -> send(game, l);
             }
+            // O primeiro minuto depois de abrir e pesado: a conta comeca dali.
+            if (up && next == 0) next = System.nanoTime() + gap;
             if (asked || !up || !now && System.nanoTime() < next) continue;
             next = System.nanoTime() + gap;
             String version = news(now);
@@ -286,6 +288,7 @@ public final class Servidor {
         try (var lock = Atualizador.lock(home)) {
             if (lock == null) return null;
             var a = updater();
+            a.live = true;
             var plan = a.plan();
             boolean only = plan.drop().isEmpty() && plan.get().stream().allMatch(e -> e.mode() == Atualizador.Mode.PROPRIO);
             boolean same = plan.neoforge().equals(neoforge);
@@ -339,7 +342,7 @@ public final class Servidor {
     private boolean someone() throws InterruptedException {
         players = -1;
         send(game, "list");
-        for (int i = 0; i < 100 && players < 0 && game.isAlive(); i++) Thread.sleep(100);
+        for (int i = 0; i < 600 && players < 0 && game.isAlive(); i++) Thread.sleep(100);
         return players != 0;
     }
 

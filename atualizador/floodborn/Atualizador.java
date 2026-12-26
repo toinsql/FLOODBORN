@@ -54,6 +54,8 @@ public final class Atualizador {
     final Path game, own, stage;
     /** No servidor sai o que so serve na tela. */
     boolean server;
+    /** O jogo esta aberto. Ha mod que move ou reescreve o proprio ajuste ao abrir (ProgressiveStages): ajuste ja entregue nao conta como novidade agora. */
+    boolean live;
     final Face face;
     private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(Duration.ofSeconds(12)).build();
     /** caminho -> assinatura que o pacote instalou. */
@@ -151,6 +153,7 @@ public final class Atualizador {
         for (var e : all.values()) {
             if (e.mode == Mode.PROPRIO) { if (!Files.exists(version(e)) || !line(own.resolve("atual.txt")).equals(version(e).getFileName().toString())) get.add(e); continue; }
             var at = safe(e.path);
+            if (live && e.path.startsWith("config/") && e.hash.equals(installed.get(e.path))) continue;
             if (!Files.exists(at)) {
                 // Ajuste inicial que a pessoa apagou continua apagado.
                 if (e.mode != Mode.INICIAL || !e.hash.equals(installed.get(e.path))) get.add(e);
@@ -448,6 +451,7 @@ public final class Atualizador {
         try (var lock = lock(game)) {
             if (lock == null) { System.out.println("NADA"); return 0; }
             var a = new Atualizador(game, face);
+            a.live = true;
             var plan = a.plan();
             a.store();
             if (plan.get.isEmpty() && plan.drop.isEmpty()) { System.out.println("NADA"); return 0; }
