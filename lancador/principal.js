@@ -189,7 +189,7 @@ ipcMain.handle('pedir', async (q, nome, ...a) => {
 // ---- Janela ------------------------------------------------------------------------------------------------------------
 function abrirJanela() {
     janela = new BrowserWindow({
-        width: 1220, height: 740, minWidth: 980, minHeight: 620, show: false, backgroundColor: '#1e1e1e', title: 'FLOODBORN', icon: path.join(TELA, 'arte/icone.png'),
+        width: 1220, height: 740, minWidth: 980, minHeight: 620, show: false, backgroundColor: '#1e1e1e', title: 'FLOODBORN', icon: path.join(TELA, process.platform === 'win32' ? 'arte/icone.ico' : 'arte/icone.png'),
         titleBarStyle: 'hidden', titleBarOverlay: process.platform === 'darwin' ? true : { color: '#00000000', symbolColor: '#ffffff', height: 34 },
         webPreferences: { preload: path.join(__dirname, 'ponte.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
     });

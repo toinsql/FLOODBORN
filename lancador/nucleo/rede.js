@@ -25,10 +25,14 @@ async function json(url, opcoes, prazo) {
     return r.json();
 }
 
+/** O GitHub as vezes responde 503 por um instante: insiste antes de desistir. */
 async function texto(url) {
-    const r = await pedir(url);
-    if (!r.ok) throw new Error(`${new URL(url).host} respondeu ${r.status}.`);
-    return r.text();
+    for (let vez = 1; ; vez++) {
+        const r = await pedir(url);
+        if (r.ok) return r.text();
+        if (vez === 4 || r.status < 500 && r.status !== 429) throw new Error(`${new URL(url).host} respondeu ${r.status}.`);
+        await espera(400 << vez);
+    }
 }
 
 async function assinatura(arquivo, tipo = 'sha1') {

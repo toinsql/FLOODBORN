@@ -44,4 +44,4 @@ npm run pacote     # monta o instalador deste sistema em saida/
 |---|---|
 | `nucleo/` | Baixar, Java, jogo, pacote, contas, skins e mudança do Prism |
 | `tela/` | A interface. `fundo.js` é o shader do menu do jogo |
-| `construir/` | Como foram feitas as skins e a letra. O título (`tela/arte/logo.png`) é do autor, feito no [Minecraft Title Generator](https://mctitlegenerator.com) |
+| `construir/` | Como foram feitas a rosa dos ventos, as skins e a letra. O título (`tela/arte/logo.png`) é do autor, feito no [Minecraft Title Generator](https://mctitlegenerator.com) |

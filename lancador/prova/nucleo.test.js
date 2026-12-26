@@ -115,6 +115,12 @@ test('baixar: confere a assinatura, tenta de novo e aproveita copia do computado
     assert.deepEqual(fs.readdirSync(lugar.raiz).sort(), ['a', 'b']);
 });
 
+test('manifesto: insiste quando o GitHub tropeca, desiste quando nao existe', async () => {
+    let vez = 0; rede.usar(async () => ++vez < 3 ? new Response('', { status: 503 }) : new Response('floodborn'));
+    assert.equal(await rede.texto('https://x/m'), 'floodborn'); assert.equal(vez, 3);
+    vez = 0; rede.usar(async () => { vez++; return new Response('', { status: 404 }); }); await assert.rejects(rede.texto('https://x/m'), /404/); assert.equal(vez, 1);
+});
+
 test('versao, regras, memoria e comando do jogo', () => {
     assert.equal(jogo.minecraftDo('21.1.268'), '1.21.1'); assert.equal(jogo.minecraftDo('21.0.5'), '1.21');
     assert.deepEqual([8000, 12000, 16000, 64000].map(jogo.memoriaPara), [3000, 4500, 6000, 6000]);

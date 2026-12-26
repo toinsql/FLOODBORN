@@ -69,7 +69,7 @@
           ]
         }
       ],
-      "icon": "tela/arte/icone.png"
+      "icon": "tela/arte/icone.ico"
     },
     "nsis": {
       "oneClick": true,

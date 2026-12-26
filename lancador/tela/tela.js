@@ -39,7 +39,7 @@ function lado() {
     const c = conta(), item = (id, nome, sub, fig) => h('button.item', { 'aria-current': !embarcando() && (id === pagina || id === 'jogar' && pagina === 'skins') ? 'page' : null, disabled: embarcando(), onclick: () => ir(id) }, fig, h('span', nome, sub && h('small', sub)));
     $('#lado').replaceChildren(...[
         c ? h('button.conta', { onclick: menuContas, 'aria-haspopup': 'true' }, rosto(c.pele), h('div', h('b', c.nome), h('small', TIPO[c.tipo])), h('i.seta')) : h('div.conta', h('div', h('b', 'Quem vem lá?'), h('small', 'Ninguém a bordo ainda'))),
-        item('jogar', 'FLOODBORN', 'A Nova Era dos Piratas', h('img', { src: 'arte/icone.png', alt: '' })),
+        item('jogar', 'FLOODBORN', 'A Nova Era dos Piratas', h('img', { src: 'arte/icone-32.png', srcset: 'arte/icone-32.png 1x, arte/icone.png 2x', alt: '' })),
         item('diario', 'Diário de bordo', null, icone('diario')), h('div.resto'),
         e.atualizacao && h('button.cinza', { style: 'margin:0 14px 10px', onclick: () => fazer('reiniciar') }, 'Atualizar o launcher'),
         item('ajustes', 'Ajustes', null, icone('ajustes')), h('div.versao', 'Launcher ' + e.versao)].filter(Boolean));
