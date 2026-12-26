@@ -64,6 +64,8 @@ Dois cliques em **`ATUALIZAR.bat`** abrem um menu com o mesmo, mais comparar com
 
 O `manifesto.txt` é refeito sozinho. Quem já tem o pacote recebe só a diferença. Mods e ajustes que a pessoa colocou por conta própria não são tocados, e as preferências (`options.txt`, shaders, voz) só entram na primeira vez.
 
+A contagem no menu fica no código do `tpirateswg` (repositório ToinPiratesWorldGen); a mudança está em `atualizador/mod-reinicio.patch`.
+
 Trocar a versão do NeoForge ainda é manual nos jogadores: `servidor/neoforge.txt` muda só o servidor.
 
 Para ter um servidor, veja [servidor/LEIA.md](servidor/LEIA.md).

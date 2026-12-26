@@ -1,0 +1,131 @@
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbMenuScreen.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbMenuScreen.java
+index 56d9f3c..f79317b 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbMenuScreen.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbMenuScreen.java
+@@ -79,6 +79,7 @@ final class FbMenuScreen extends TitleScreen {
+         horizon(g, a * FbDraw.ease((age - 26) / 20), s);
+         String radio = FbGuests.note();
+         if (!radio.isEmpty()) FbDraw.text(g, radio, FbDraw.BOOK, width - FbDraw.width(radio, FbDraw.BOOK) * .85f * s - 13, height - 16, .85f * s, 0xE4CDB0, a * .8f, true);
++        FbUpdate.tick();
+         String news = FbUpdate.text();
+         if (!news.isEmpty()) {
+             float w = FbDraw.width(news, FbDraw.BOOK) * s;
+@@ -124,6 +125,7 @@ final class FbMenuScreen extends TitleScreen {
+         if (key == GLFW.GLFW_KEY_UP || key == GLFW.GLFW_KEY_W) { pick = (pick <= 0 ? rows.size() : pick) - 1; return true; }
+         if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_SPACE) && pick >= 0 && leave <= 0) { FbMenu.press(); rows.get(pick).run.run(); return true; }
+         if (key == GLFW.GLFW_KEY_F8) { FbMenu.vanilla(); return true; }
++        if (key == GLFW.GLFW_KEY_ESCAPE && FbUpdate.later()) return true;
+         if (key == GLFW.GLFW_KEY_ESCAPE && asking) { onClose(); return true; }
+         return false;
+     }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbUpdate.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbUpdate.java
+index dc44177..d38102e 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbUpdate.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbUpdate.java
+@@ -11,15 +11,20 @@ import net.minecraft.client.Minecraft;
+ import net.neoforged.fml.loading.FMLPaths;
+ 
+ /**
+- * O pacote atualiza antes de o jogo abrir quando o lancador deixa. Nos outros, este aviso no menu baixa com o jogo aberto e troca ao fechar.
++ * O pacote atualiza antes de o jogo abrir quando o lancador deixa. Se a novidade sai com o jogo aberto, o menu baixa, conta dez segundos, fecha,
++ * troca os arquivos e o atualizador abre o jogo de novo. O menu procura ao aparecer (inclusive na volta de um servidor que reiniciou) e a cada cinco minutos.
+  * So existe em instalacao do pacote: sem floodborn/atualizador.jar nada acontece.
+  */
+ final class FbUpdate {
+-    enum State { NADA, OLHANDO, BAIXANDO, PRONTO, FALHA }
++    enum State { NADA, OLHANDO, BAIXANDO, PRONTO, REINICIANDO, FALHA }
+ 
+     static volatile State state = State.NADA;
+     static volatile long done, total;
+-    private static boolean started;
++    private static final long COUNT = 10_000;
++    private static volatile boolean running;
++    private static long looked, seen, left = COUNT;
++    /** So com clique: a pessoa adiou, ou o jogo ja reiniciou por esta versao e ela continua pendente. */
++    private static volatile boolean manual;
+ 
+     private FbUpdate() {}
+ 
+@@ -33,8 +38,11 @@ final class FbUpdate {
+     }
+ 
+     static void look() {
+-        if (started || !Files.exists(tool())) return;
+-        started = true;
++        // Quem volta ao menu recebe a contagem inteira.
++        left = COUNT; seen = 0;
++        long now = System.nanoTime() / 1_000_000;
++        if (running || state == State.PRONTO || state == State.REINICIANDO || looked != 0 && now - looked < 30_000 || !Files.exists(tool())) return;
++        running = true; looked = now;
+         state = State.OLHANDO;
+         var t = new Thread(() -> {
+             try {
+@@ -44,7 +52,7 @@ final class FbUpdate {
+                         String[] c = l.split("\t");
+                         switch (c[0]) {
+                             case "ANDOU" -> { done = Long.parseLong(c[1]); total = Long.parseLong(c[2]); state = State.BAIXANDO; }
+-                            case "PRONTO" -> state = State.PRONTO;
++                            case "PRONTO" -> { manual = c.length > 3 && c[3].equals("REPETIDO"); state = State.PRONTO; }
+                             case "NADA" -> state = State.NADA;
+                             case "FALHA" -> { state = State.FALHA; LogUtils.getLogger().warn("Atualizacao: {}", l); }
+                             default -> { }
+@@ -53,6 +61,7 @@ final class FbUpdate {
+                 }
+                 if (state == State.OLHANDO || state == State.BAIXANDO) state = State.FALHA;
+             } catch (IOException | RuntimeException e) { state = State.FALHA; LogUtils.getLogger().warn("Atualizacao nao rodou: {}", e.toString()); }
++            finally { running = false; }
+         }, "floodborn-atualizacao");
+         t.setDaemon(true);
+         t.start();
+@@ -61,18 +70,46 @@ final class FbUpdate {
+     static String text() {
+         return switch (state) {
+             case BAIXANDO -> "Baixando novidades: " + (total == 0 ? 0 : 100 * done / total) + "%";
+-            case PRONTO -> "Atualização pronta. Clique para fechar e trocar.";
++            case PRONTO -> manual ? "Atualização pronta. Clique para reiniciar o jogo." : "Atualização pronta. O jogo reinicia em " + Math.max(1, (left + 999) / 1000) + " s (Esc deixa para depois)";
++            case REINICIANDO -> "Reiniciando para atualizar...";
+             case FALHA -> "Não deu para ver se há novidades.";
+             default -> "";
+         };
+     }
+ 
+-    /** Fecha o jogo; o atualizador espera e troca os arquivos. */
++    /** O menu chama a cada quadro. O tempo so conta com o menu na tela: abrir as opcoes ou entrar no mar para a contagem. */
++    static void tick() {
++        long now = System.nanoTime() / 1_000_000;
++        if (state == State.PRONTO && !manual) {
++            // Quadro que demorou (janela minimizada, carga) conta no maximo um segundo.
++            if (seen != 0) left -= Math.min(1000, now - seen);
++            seen = now;
++            if (left <= 0) finish();
++        } else if (looked != 0 && now - looked > 300_000) look();
++    }
++
++    /** Deixa para depois. Verdadeiro se havia contagem. */
++    static boolean later() {
++        if (state != State.PRONTO || manual) return false;
++        manual = true;
++        return true;
++    }
++
++    /** Fecha o jogo; o atualizador espera, troca os arquivos e abre o jogo de novo. */
+     static boolean finish() {
+         if (state != State.PRONTO) return false;
+-        try { new ProcessBuilder(command("--aplicar", Long.toString(ProcessHandle.current().pid()))).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start(); }
+-        catch (IOException e) { state = State.FALHA; return false; }
+-        Minecraft.getInstance().stop();
++        state = State.REINICIANDO;
++        var t = new Thread(() -> {
++            try {
++                var p = new ProcessBuilder(command("--aplicar", Long.toString(ProcessHandle.current().pid()))).redirectErrorStream(true).start();
++                // O atualizador precisa ver o jogo aberto para saber como abri-lo de novo. Ele responde LIDO; sem resposta em 15 s, fecha assim mesmo.
++                var read = new Thread(() -> { try { var in = p.inputReader(StandardCharsets.UTF_8); for (String l; (l = in.readLine()) != null && !l.startsWith("LIDO"); ) { } } catch (IOException e) { /* fecha assim mesmo */ } }, "floodborn-reinicio-leitura");
++                read.setDaemon(true); read.start(); read.join(15_000);
++                if (!p.isAlive()) throw new IOException("o atualizador saiu com " + p.exitValue());
++                Minecraft.getInstance().execute(Minecraft.getInstance()::stop);
++            } catch (IOException | InterruptedException | RuntimeException e) { manual = true; state = State.FALHA; LogUtils.getLogger().warn("Reinicio nao rodou: {}", e.toString()); }
++        }, "floodborn-reinicio");
++        t.setDaemon(true); t.start();
+         return true;
+     }
+ }
