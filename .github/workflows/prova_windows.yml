@@ -1,0 +1,20 @@
+name: Prova no Windows
+# Faz o que um jogador faz: abre com o atualizador publicado, recebe a versao em prova, abre de novo, fecha o lancador e volta ao pacote normal.
+on:
+  push:
+    branches: ['claude/elegant-cannon-4qsfz2']
+    paths: ['.github/workflows/prova_windows.yml', 'teste/prova_windows.py']
+permissions:
+  contents: read
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: git fetch -q --depth 1 origin main
+      - run: python teste/prova_windows.py
+        env: { PYTHONUTF8: '1' }
