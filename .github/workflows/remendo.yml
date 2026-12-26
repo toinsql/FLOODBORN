@@ -1,0 +1,18 @@
+name: Anexo do mod (temporario)
+on: { push: { branches: [claude/gifted-einstein-pocbur], paths: ['remendo/**'] } }
+permissions: { contents: write }
+jobs:
+  anexo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq xdelta3 >/dev/null
+          gh release download arquivos -p 10f264b1fa-tpirateswg-2.0.0.jar -O velho.jar
+          xdelta3 -B 100000000 -d -s velho.jar remendo/tpirateswg.xdelta novo.jar
+          sha512sum -c remendo/soma.txt
+          N=67dabf78db-tpirateswg-2.0.0.jar; mv novo.jar "$N"
+          gh release view arquivos --json assets --jq '.assets[].name' | grep -qxF "$N" || gh release upload arquivos "$N"
