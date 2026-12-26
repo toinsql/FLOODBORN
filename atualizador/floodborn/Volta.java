@@ -34,7 +34,11 @@ record Volta(List<String> command, String launcher) {
                     // No Linux o AppImage monta numa pasta que some; o arquivo de verdade vem no ambiente.
                     String image = System.getenv("APPIMAGE");
                     String start = image != null && image.matches(LAUNCHERS) && Files.isExecutable(Path.of(image)) ? image : exe;
-                    return new Volta(List.of(start, "--launch", id), exe);
+                    var all = new ArrayList<>(List.of(start));
+                    String home = home(p.get());
+                    if (home != null) all.addAll(List.of("--dir", home));
+                    all.addAll(List.of("--launch", id));
+                    return new Volta(all, exe);
                 }
                 return null;
             }
@@ -42,6 +46,25 @@ record Volta(List<String> command, String launcher) {
             // So repete quando reconhece o Minecraft no comando; lancador que conversa com o jogo por outro canal fica de fora.
             return line != null && line.size() > 3 && line.contains("--gameDir") && line.stream().noneMatch(a -> a.contains("theseus") || a.contains("org.prismlauncher") || a.contains("org.multimc")) ? new Volta(line, null) : null;
         } catch (RuntimeException | IOException e) { return null; }
+    }
+
+    /** Pasta de dados pedida ao abrir o lancador. Sem repetir o pedido, abriria outro lancador, vazio. */
+    private static String home(ProcessHandle launcher) {
+        try {
+            var all = line(launcher.pid(), launcher);
+            String at = null;
+            for (int i = 1; all != null && i < all.size(); i++) {
+                String a = all.get(i);
+                if ((a.equals("-d") || a.equals("--dir")) && i + 1 < all.size()) at = all.get(++i);
+                else if (a.startsWith("--dir=")) at = a.substring(6);
+            }
+            if (at == null || at.isEmpty() || Path.of(at).isAbsolute()) return at == null || at.isEmpty() ? null : at;
+            // Caminho relativo valia para a pasta de onde o lancador foi aberto. A instancia mora dentro da pasta de dados, onde fica o ajuste dele.
+            String inst = System.getenv("INST_DIR");
+            for (var p = inst == null ? null : Path.of(inst).toAbsolutePath(); p != null; p = p.getParent())
+                for (String n : List.of("prismlauncher.cfg", "polymc.cfg", "pollymc.cfg", "multimc.cfg")) if (Files.exists(p.resolve(n))) return p.toString();
+        } catch (RuntimeException | IOException e) { /* segue com a pasta de sempre */ }
+        return null;
     }
 
     private static List<String> line(long pid, ProcessHandle game) throws IOException {
@@ -102,7 +125,7 @@ record Volta(List<String> command, String launcher) {
 
     /** Verdadeiro quando o jogo de fato voltou. */
     boolean open(Path game) {
-        var face = Janela.open();
+        var face = Tela.open();
         face.say("Abrindo o jogo de novo...");
         try {
             if (launcher == null) return again(game);

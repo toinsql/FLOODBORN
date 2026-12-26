@@ -6,7 +6,6 @@ import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GraphicsEnvironment;
 import java.awt.HeadlessException;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -30,16 +29,8 @@ final class Janela extends JPanel implements Atualizador.Face {
     private Font title, small;
     private Timer timer;
 
-    static Atualizador.Face open() {
-        var quiet = new Atualizador.Face() {
-            private long next;
-            @Override public void say(String t) { System.out.println(t); }
-            @Override public synchronized void progress(long d, long t) { if (t > 0 && d * 10 / t >= next) { next = d * 10 / t + 1; System.out.println(d * 100 / t + "%"); } }
-        };
-        if (GraphicsEnvironment.isHeadless() || Boolean.getBoolean("floodborn.quieto")) return quiet;
-        try { var j = new Janela(); SwingUtilities.invokeAndWait(j::show_); return j; }
-        catch (Exception | Error e) { return quiet; }
-    }
+    /** Falha quando nao ha como desenhar; quem chama e a Tela. */
+    static Atualizador.Face open() throws Exception { var j = new Janela(); SwingUtilities.invokeAndWait(j::show_); return j; }
 
     private void show_() throws HeadlessException {
         try (var in = Janela.class.getResourceAsStream("galeao.png")) { ship = ImageIO.read(in); } catch (Exception e) { ship = null; }
@@ -97,10 +88,5 @@ final class Janela extends JPanel implements Atualizador.Face {
         }
     }
 
-    static void fail(String s) { box(s, JOptionPane.WARNING_MESSAGE); }
-    static void tell(String s) { box(s, JOptionPane.PLAIN_MESSAGE); }
-    private static void box(String s, int kind) {
-        System.out.println(s);
-        if (!GraphicsEnvironment.isHeadless() && !Boolean.getBoolean("floodborn.quieto")) JOptionPane.showMessageDialog(null, s, "FLOODBORN", kind);
-    }
+    static void box(String s, boolean bad) { JOptionPane.showMessageDialog(null, s, "FLOODBORN", bad ? JOptionPane.WARNING_MESSAGE : JOptionPane.PLAIN_MESSAGE); }
 }

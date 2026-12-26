@@ -7,6 +7,7 @@ Confere que o jogo fecha, a novidade entra, o jogo volta uma vez so e com os mes
 import os, pathlib, shutil, subprocess, sys, tempfile, time
 A = pathlib.Path(__file__).resolve().parent; R = A.parent.parent; ID = 'Flood born 1.0'
 BASE = pathlib.Path(os.environ.get('PROVA_BASE') or tempfile.mkdtemp(prefix='volta')); JOGO = BASE / 'Área de Trabalho' / ID / 'minecraft'
+DADOS = BASE / 'Área de Trabalho'  # a pasta de dados do Prism
 AMB = os.environ | {'PROVA_AQUI': str(A), 'PROVA_BASE': str(BASE), 'PROVA_PYTHON': 'python' if os.name == 'nt' else 'python3', 'PYTHONUTF8': '1'}
 ARGS = ['--gameDir', str(JOGO), '--accessToken', 'chave secreta', '--userProperties', '{}', '--vazio', '']
 JAVA = ['java', '-cp', str(BASE), 'Jogo', *ARGS]
@@ -20,8 +21,8 @@ def prism(pede):
     while time.time() < fim:
         if rec.exists(): time.sleep(.1); pede = rec.read_text(encoding='utf8').split('\n'); rec.unlink()
         if pede:
-            assert pede == ['--launch', ID], pede
-            pede = None; amb = AMB | {'INST_ID': ID}
+            assert pede == ['--dir', str(DADOS), '--launch', ID], pede
+            pede = None; amb = AMB | {'INST_ID': ID, 'INST_DIR': str(JOGO.parent)}
             subprocess.run(['java', '-Djava.awt.headless=true', '-jar', str(JOGO / 'floodborn/atualizador.jar'), str(JOGO)], env=amb)
             g = subprocess.Popen(JAVA, env=amb, cwd=JOGO); diz('abriu')
             while g.poll() is None:
@@ -51,7 +52,7 @@ if '--prism' in sys.argv: prism(sys.argv[sys.argv.index('--prism') + 1:]); sys.e
 subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(BASE), str(A / 'Jogo.java')], check=True)
 exe = BASE / ('prismlauncher.exe' if os.name == 'nt' else 'prismlauncher'); subprocess.run(['gcc', '-o', str(exe), str(A / 'prismlauncher.c')], check=True)
 prepara(); subprocess.run(JAVA, cwd=JOGO, env={k: v for k, v in AMB.items() if not k.startswith('INST_')}, check=True); confere('Lancador que chama o Java direto')
-time.sleep(16); prepara(); p = subprocess.Popen([str(exe), '--launch', ID], cwd=A, env=AMB)
+time.sleep(16); prepara(); p = subprocess.Popen([str(exe), '--dir', str(DADOS), '--launch', ID], cwd=A, env=AMB)
 confere('Prism'); d = (BASE / 'prism.log').read_text(encoding='utf8'); print(d)
 if d.count('abriu') != 2 or 'RECUSADO' in d: sys.exit('ERRO: o Prism devia ter recebido um pedido so, com o jogo ja fechado')
 print('TUDO CERTO')

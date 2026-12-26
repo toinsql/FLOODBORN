@@ -416,7 +416,7 @@ public final class Atualizador {
     }
 
     private static int before(Path game) throws IOException {
-        var face = Janela.open();
+        var face = Tela.open();
         boolean first = !Files.exists(game.resolve("floodborn/instalado.txt"));
         try (var lock = lock(game)) {
             if (lock == null) return 0;
@@ -435,7 +435,7 @@ public final class Atualizador {
             if (e instanceof java.net.ConnectException || e instanceof java.net.http.HttpTimeoutException || e instanceof java.net.UnknownHostException) why = "Sem conexão com o endereço do pacote.";
             System.err.println("Atualizador: " + why);
             // Sem internet da para jogar com o que ja existe; na primeira vez nao ha o que abrir.
-            if (first) { Janela.fail("Não deu para baixar o pacote.\n" + why); return 1; }
+            if (first) { Tela.fail("Não deu para baixar o pacote.\n" + why); return 1; }
             face.say("Seguindo com a versão de antes.");
             pause(1400);
             return 0;
@@ -468,13 +468,13 @@ public final class Atualizador {
         var how = Volta.learn(pid);
         System.out.println("LIDO");
         var h = ProcessHandle.of(pid);
-        if (h.isPresent()) try { h.get().onExit().get(3, java.util.concurrent.TimeUnit.MINUTES); } catch (Exception e) { Janela.fail("O jogo ainda está aberto. A atualização fica para a próxima vez."); return 1; }
+        if (h.isPresent()) try { h.get().onExit().get(3, java.util.concurrent.TimeUnit.MINUTES); } catch (Exception e) { Tela.fail("O jogo ainda está aberto. A atualização fica para a próxima vez."); return 1; }
         pause(600);
         int r = before(game);
         if (r != 0) return r;
         var ready = game.resolve("floodborn/pronto.txt");
         if (Files.exists(ready)) Files.move(ready, game.resolve("floodborn/reinicio.txt"), StandardCopyOption.REPLACE_EXISTING);
-        if (how == null || !how.open(game)) Janela.tell("Pronto. Abra o FLOODBORN de novo.");
+        if (how == null || !how.open(game)) Tela.tell("Pronto. Abra o FLOODBORN de novo.");
         return 0;
     }
 
