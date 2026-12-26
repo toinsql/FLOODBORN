@@ -7,7 +7,7 @@ Este pacote junta o trabalho de muita gente. Os nomes abaixo levam à página de
 | Mod | De quem | Condição |
 |---|---|---|
 | tpirateswg (mundo, Horizonte, menu) | Toin | Projeto do FLOODBORN |
-| Toin Pirate Sable Seas, Zenith, Pirate Maps, Reel and Ripple, Fighting Arts | Toin | Projetos do mesmo autor |
+| Toin Pirate Sable Seas, Calmaria, Zenith, Pirate Maps, Reel and Ripple, Fighting Arts | Toin | Projetos do mesmo autor |
 | SPMovesets 2.1, porte para NeoForge 1.21.1 | Original de PolArtiee; porte do projeto FLOODBORN | Com autorização informada pelo responsável do pacote. A licença e as marcas de autoria originais seguem dentro do arquivo |
 | Cinematic Interaction 0.18.30 | Southware | MIT, texto abaixo |
 | Cinematic Delight 0.3.0 | arbuzobr1 | MIT, texto dentro do arquivo |

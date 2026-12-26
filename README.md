@@ -10,7 +10,13 @@ Modpack de Minecraft 1.21.1 (NeoForge). O jogo se atualiza sozinho antes de abri
 2. No Prism, clique em *Adicionar instância* → *Importar* e escolha o arquivo.
 3. Clique em *Iniciar*. Na primeira vez ele baixa o pacote inteiro (cerca de 1 GB); depois, só o que mudar.
 
-São 4 GB de memória por padrão, o certo para notebook de 8 GB. Quem tem mais pode aumentar nas opções da instância.
+A memória do jogo se ajusta sozinha ao computador: 3 GB num notebook de 8 GB, até 6 GB em quem tem 16 ou mais.
+
+**Notebook fraco**
+
+Na primeira abertura o jogo olha a memória e o vídeo e escolhe um conjunto: *Batata*, *Leve*, *Médio* ou *Bonito*. O Batata é o do notebook de 8 GB sem placa de vídeo. Para trocar: *Opções*, botão *Desempenho*. Para mexer em cada coisa (nuvens, mar, velas, cordas, espuma): *Opções*, botão *Gráficos do mod*.
+
+Ajuda bastante: jogar com o carregador na tomada, fechar o navegador e ter dois pentes de memória em vez de um.
 
 **Em outro lançador**
 
@@ -32,6 +38,10 @@ Tudo o que chega à `main` vai para todos os jogadores na próxima vez que abrir
 | Pôr o endereço do servidor | Escrevo em `arquivos/config/tpirateswg/floodborn.json`, no campo `servidor` |
 
 O `manifesto.txt` é refeito sozinho a cada mudança. Quem já tem o pacote recebe só a diferença. Mods e ajustes que a pessoa colocou por conta própria não são tocados, e as preferências (`options.txt`, shaders, voz) só entram na primeira vez.
+
+Para provar uma versão num computador só, antes de todo mundo receber: `python3 teste.py` explica o canal de teste.
+
+Para montar o servidor, veja [servidor/LEIA.md](servidor/LEIA.md).
 
 Quem trabalha no projeto usa `tools/fb_pacote.py`, que lê a instância do Prism e refaz a lista inteira.
 
