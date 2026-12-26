@@ -13,6 +13,8 @@ INSTALADOR = f'https://maven.neoforged.net/releases/net/neoforged/neoforge/{NEOF
 SO_TELA = ('Controlling-', 'appleskin-', 'bettercombat-punchy-fix-', 'chat_heads-', 'cinematic-delight-', 'emiffect-', 'iris-', 'nowheel-',
            'punchy-', 'sodium-', 'sounds-', 'visualhealth-', 'ModpackUtils-', 'mcqoy-')
 FORA = ('options.txt', 'resourcepacks/', 'shaderpacks/', 'floodborn/')
+# Fica na pasta do atualizador, mas o servidor tambem le: sao as construcoes antigas ja convertidas.
+VALE = ('floodborn/estruturas.bin',)
 AJUSTES = {'level-type': 'tpirateswg\\:smp', 'view-distance': '10', 'simulation-distance': '6', 'sync-chunk-writes': 'false', 'allow-flight': 'true',
            'max-tick-time': '180000', 'network-compression-threshold': '256'}
 JAVA = '-XX:+UseG1GC -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=100 -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem'
@@ -56,7 +58,7 @@ def main():
     quero = {}
     for modo, sha, _, caminho, url in linhas:
         nome = pathlib.PurePosixPath(caminho).name
-        if caminho.startswith(FORA) or '-client.' in nome or caminho.startswith('mods/') and nome.startswith(SO_TELA): continue
+        if caminho.startswith(FORA) and caminho not in VALE or '-client.' in nome or caminho.startswith('mods/') and nome.startswith(SO_TELA): continue
         if '..' in pathlib.PurePosixPath(caminho).parts or caminho.startswith('/'): sys.exit(f'caminho estranho no manifesto: {caminho}')
         if modo == 'inicial' and (pasta / caminho).exists(): continue
         quero[caminho] = (sha, url)
