@@ -1,0 +1,17 @@
+name: Anexo dos mods (temporario)
+on: { push: { branches: [compat-anexos], paths: ['remendo/**'] } }
+permissions: { contents: write }
+jobs:
+  anexo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -euo pipefail
+          for V in 98eef2a070-fighting-arts-0.1.0:b076b56d8f-fighting-arts-0.1.0 9e08639747-zenith-bosses-2.1.0:8196e96ef2-zenith-bosses-2.1.3 67dabf78db-tpirateswg-2.0.0:ae0a0cd6c2-tpirateswg-2.0.0; do
+            N=${V##*:}.jar; gh release download arquivos -p "${V%%:*}.jar" -O velho.jar --clobber
+            python3 remendo/aplica.py velho.jar "remendo/$N.remendo"
+            gh release view arquivos --json assets --jq '.assets[].name' | grep -qxF "$N" || gh release upload arquivos "$N"
+          done
