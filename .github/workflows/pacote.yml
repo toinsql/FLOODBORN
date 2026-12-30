@@ -50,6 +50,15 @@ jobs:
           esac
           echo "RESUMO=$(python3 pacote.py resumo)" >> "$GITHUB_ENV"
           python3 pacote.py anexos
+      - name: Anexar Pirate Maps 1.1.11 após conferir o SHA-512
+        if: github.ref == 'refs/heads/fix/floodborn-visuais'
+        run: |
+          file=1da6b111c1-pirate.maps-1.1.11.jar
+          if ! gh release view arquivos --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
+            curl -fsSL --retry 3 "https://raw.githubusercontent.com/toinsql/FLOODBORN/ca3dce4389a99fa1cdda15fa64e1e28f61339847/$file" -o "/tmp/$file"
+            echo "$(grep -F "$file" downloads.tsv | cut -f2)  /tmp/$file" | sha512sum -c -
+            gh release upload arquivos "/tmp/$file"
+          fi
       - name: Montar o manifesto
         if: env.SO_VER != '1'
         run: python3 montar.py
