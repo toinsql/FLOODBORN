@@ -19,7 +19,7 @@ on:
         description: Pular a prova do servidor (mais rapido, sem garantia)
         type: boolean
   push:
-    branches: [main, teste, fix/floodborn-visuais]
+    branches: [main, teste]
     paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'servidor/visuais.py', 'instancia/**', '.github/workflows/pacote.yml']
 permissions:
   contents: write
@@ -60,7 +60,7 @@ jobs:
         if: env.SO_VER != '1'
         run: python3 servidor/visuais.py /tmp/prova/jogador/mods
       - name: Liberar
-        if: env.SO_VER != '1' && github.ref != 'refs/heads/fix/floodborn-visuais'
+        if: env.SO_VER != '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
