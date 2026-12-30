@@ -19,7 +19,7 @@ on:
         description: Pular a prova do servidor (mais rapido, sem garantia)
         type: boolean
   push:
-    branches: [main, teste]
+    branches: [main, teste, fix/floodborn-visuais]
     paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'instancia/**', '.github/workflows/pacote.yml']
 permissions:
   contents: write
@@ -57,7 +57,7 @@ jobs:
         if: env.SO_VER != '1'
         run: python3 servidor/provar.py /tmp/prova ${{ inputs.sem_prova && '--so-jogador' || '' }}
       - name: Liberar
-        if: env.SO_VER != '1'
+        if: env.SO_VER != '1' && github.ref != 'refs/heads/fix/floodborn-visuais'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
