@@ -25,7 +25,7 @@ As versões foram selecionadas no Modrinth para Iris em 1.21.1. Os hashes estão
 
 | Execução | Cobertura |
 | --- | --- |
-| [WorldGen](https://github.com/toinsql/ToinPiratesWorldGen/actions/runs/53018406604) | Trilha de botas, giro, aproximação, horizonte e vista lateral das nuvens nos seis pacotes. |
+| [WorldGen](https://github.com/toinsql/ToinPiratesWorldGen/actions/runs/53019216335) | Trilha de botas, giro, aproximação, horizonte e vista lateral das nuvens nos seis pacotes. |
 | [Fighting Arts](https://github.com/toinsql/fighting-arts-mod/actions/runs/52978182564) | Santoryu, Enxada, Matéria, Esgrima, Kung Fu e Highwood nos seis pacotes. |
 | [Zenith](https://github.com/toinsql/zenith-bosses/actions/runs/52978177725) e [cenas adicionais](https://github.com/toinsql/zenith-bosses/actions/runs/52975223998) | 24 capturas por pacote e mais 44 por shader em Kappa e Photon. |
 | [Sable Seas](https://github.com/toinsql/Toin-Pirate-Sable-Seas/actions/runs/53018102304) | Testes unitários, 11 chefes distribuídos entre os seis shaders, ataque, superfície, mergulho, carcaça e ossos. Seis filmes de água. |
@@ -36,7 +36,7 @@ Ao atualizar os shaders, confira os IDs com `python servidor/shaders.py CAMINHO_
 
 ## E-LITE 5.2
 
-O Modrinth publicou o 5.2 durante a auditoria. No 5.1.5, a Cipactra podia aparecer como uma silhueta preta. A versão 5.2 inicializa o componente especular mesmo quando o material está sem reflexo. A adaptação do Sable Seas só reconhece a expressão antiga e deixa o código corrigido intacto. As execuções específicas de [WorldGen](https://github.com/toinsql/ToinPiratesWorldGen/actions/runs/53018556082), [Fighting Arts](https://github.com/toinsql/fighting-arts-mod/actions/runs/53018557278) e [Zenith](https://github.com/toinsql/zenith-bosses/actions/runs/53018557953) substituem a coluna E-LITE das execuções anteriores.
+O Modrinth publicou o 5.2 durante a auditoria. No 5.1.5, a Cipactra podia aparecer como uma silhueta preta. A versão 5.2 inicializa o componente especular mesmo quando o material está sem reflexo. A adaptação do Sable Seas só reconhece a expressão antiga e deixa o código corrigido intacto. As execuções específicas de [Fighting Arts](https://github.com/toinsql/fighting-arts-mod/actions/runs/53018557278) e [Zenith](https://github.com/toinsql/zenith-bosses/actions/runs/53018557953) substituem a coluna E-LITE das execuções anteriores.
 
 ## Escopo da verificação
 
