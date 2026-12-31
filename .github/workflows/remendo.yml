@@ -1,5 +1,5 @@
 name: Anexo dos mods (temporario)
-on: { push: { branches: [compat-anexos], paths: ['remendo/**'] } }
+on: { push: { branches: [compat-anexos], paths: ['.github/workflows/remendo.yml'] } }
 permissions: { contents: write }
 jobs:
   anexo:
@@ -7,11 +7,8 @@ jobs:
     timeout-minutes: 10
     env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
     steps:
-      - uses: actions/checkout@v4
       - run: |
           set -euo pipefail
-          for V in 98eef2a070-fighting-arts-0.1.0:b076b56d8f-fighting-arts-0.1.0 9e08639747-zenith-bosses-2.1.0:8196e96ef2-zenith-bosses-2.1.3 67dabf78db-tpirateswg-2.0.0:ae0a0cd6c2-tpirateswg-2.0.0; do
-            N=${V##*:}.jar; gh release download arquivos -p "${V%%:*}.jar" -O velho.jar --clobber
-            python3 remendo/aplica.py velho.jar "remendo/$N.remendo"
-            gh release view arquivos --json assets --jq '.assets[].name' | grep -qxF "$N" || gh release upload arquivos "$N"
-          done
+          curl -sSfL --retry 5 --retry-all-errors https://raw.githubusercontent.com/toinsql/zenith-bosses/3beeb1f176ae76f60384a8ebe8686cb5451fe510/floodborn/extra/zenith-bosses-2.1.4.jar -o 2c740df716-zenith-bosses-2.1.4.jar
+          echo "2c740df716005e509c986981db0186e681beeb1379401430e0560e0cc3e4f310c054182b922960a67ef6b365d248d9fa4e6190d3b226a84207c2923d21c9e259  2c740df716-zenith-bosses-2.1.4.jar" | sha512sum -c
+          gh release view arquivos --json assets --jq '.assets[].name' | grep -qxF 2c740df716-zenith-bosses-2.1.4.jar || gh release upload arquivos 2c740df716-zenith-bosses-2.1.4.jar
