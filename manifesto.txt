@@ -1,4 +1,4 @@
-floodborn	1	2026.12.31-1259
+floodborn	1	2026.12.31-1332
 #neoforge	21.1.268
 #servidor-sem	Controlling-
 #servidor-sem	appleskin-
@@ -272,6 +272,9 @@ inicial	27fdde2f959d49f277343fa4e0d00e0dd2410a1910dc1c9722ff7e67169ee734d0727c10
 inicial	09544efccdb63bbd6a2f583184bea82cfe01c78cd36f9bf9343cd8cc0243b19d7993aa280481d42c68c4b19e6abb3b52346d93115d48b50e1e37be9c53efafb9	1881476	resourcepacks/Fluid & Foolish 1.0.1.zip	https://cdn.modrinth.com/data/fQdwNxte/versions/UAp4jRDk/Fluid%20%26%20Foolish%201.0.1.zip
 inicial	3c2d7a2f6eba7227ece239f1c06fa0023f513f278b9e07fe85dd5126eb5b663fe82f4dc0e48a69764221312fbb07f2c7ac817951512ecb11e0c232647a90989d	12033598	shaderpacks/Aurora Fantasy.5.6.1.zip	https://cdn.modrinth.com/data/ZuJPfLHp/versions/HNBXhE8Y/Aurora%20Fantasy.5.6.1.zip
 inicial	051a57ebead36f89e7fd572a3ba9c42781c4dc4196cca2e938c7dcd3044450860b9b437931150d7e7ed367b5c47f3e7e50332b99feb1c08127b6fbd4cf10dfd1	4728538	shaderpacks/Bloop-1.8.0-Alpha-3.zip	https://cdn.modrinth.com/data/Q6RQF9Oa/versions/WvrEQHFq/Bloop-1.8.0-Alpha-3.zip
+inicial	0dd864b05e7682b7321111ffce667b7599bf61f8e99a53790a5fd6911cd16809e4b8f381b5d6b316e930e14eafafe1eb8b6e69a99c51459f931078edb224321e	567666	shaderpacks/ComplementaryReimagined_r5.10.1.zip	https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip
+inicial	a4dd92aad49c96db70c12e5958febb45aea39db9d05705b9e7cab564c3e24c7b41ed39ce900a955747f2505728198b996320117429a26854781ec47264dbad02	567670	shaderpacks/ComplementaryUnbound_r5.10.1.zip	https://cdn.modrinth.com/data/R6NEzAwj/versions/6R8q1g3h/ComplementaryUnbound_r5.10.1.zip
+inicial	1103f42fe599ac6634675aa58e17de94b77b89ba148f30f3b4168eaebfe9e6ebc7fec76968c33b145d64e3234746efe3a932e0c2c46785f7e1b5b8bda8d355f9	3872527	shaderpacks/Kappa_v5.3.zip	https://cdn.modrinth.com/data/Y8161YLz/versions/8p4viq8V/Kappa_v5.3.zip
 inicial	cc0f6ae66b1b59d3215e1534a5ef3f6a60c6d0357c60f72adfbe2668b876c8d4594866cf23e5e42a50d6f94e2af885fd0c0ce92a121148b7652957e7a2f65de6	97798	shaderpacks/Mello 0.7341.zip	https://cdn.modrinth.com/data/EJ1dyMxD/versions/bNN4bNUh/Mello%200.7341.zip
 inicial	686eadd3437f453ffa9189dc03c0efbc9b913ed7a1ff09a778577dac7f03b812afa86bde887c55d39b4c74aacb762430f0fa9925aa5cc475ced94934e07f6af2	629605	shaderpacks/Mellow Edited v3.2.zip	https://cdn.modrinth.com/data/qcMw3mB6/versions/GFdFDteK/Mellow%20Edited%20v3.2.zip
 inicial	62a1892563f27fc1ae66e047d52f2b9979c7a67c5dab3ad14089aac721f840d3f663e5b7903de0b21fe3c1798eb5eb698b867483cc32f405153803ee05e898c6	1973313	shaderpacks/Mellow v3.5.1.zip	https://cdn.modrinth.com/data/BUxf36AP/versions/PBhzx8fG/Mellow%20v3.5.1.zip

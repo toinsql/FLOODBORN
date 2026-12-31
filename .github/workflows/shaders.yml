@@ -1,0 +1,33 @@
+name: Validar shaders
+# Dois jeitos de chegar aqui: o formulario (botao "Run workflow") ou qualquer mudanca que chega a main.
+# A mudanca so chega aos jogadores e ao servidor quando o manifesto.txt e gravado, no fim, depois da prova.
+on:
+  push:
+    branches: [qa-shaders-floodborn]
+    paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'servidor/visuais.py', 'instancia/**', '.github/workflows/pacote.yml']
+permissions:
+  contents: read
+concurrency: shader-${{ github.ref }}
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUNBUFFERED: '1'
+    steps:
+      # O historico inteiro diz em que commit cada arquivo ficou como esta. ref: a ponta do ramo, mesmo que tenha andado enquanto isto esperava.
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with: { fetch-depth: 0, filter: 'blob:none', ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - name: Montar o manifesto
+        if: env.SO_VER != '1'
+        run: python3 montar.py
+      - name: Provar (jogador e servidor de verdade)
+        if: env.SO_VER != '1'
+        run: python3 servidor/provar.py /tmp/prova ${{ inputs.sem_prova && '--so-jogador' || '' }}
+      - name: Conferir modelos e textura das pegadas
+        if: env.SO_VER != '1'
+        run: python3 servidor/visuais.py /tmp/prova/jogador/mods
