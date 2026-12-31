@@ -29,4 +29,4 @@ grep -F 'file/Fluid & Foolish 1.0.1.zip' build/cliente.log >/dev/null
 grep -E 'shader ativo true nuvens true malhas [1-9]' build/cliente.log
 grep -E 'trilha [1-9][0-9]* pegadas' build/cliente.log
 for shot in ceu pegadas giro perto nuvens; do test -s "$game/screenshots/cena_fb_$shot.png"; done
-if grep -Ei 'captura obstruida|Caught error loading resourcepacks|GL_INVALID|ShaderCompileException|disabling shaders|failed to load shaderpack|Zenith effects failed|stopped after an error' build/cliente.log; then exit 1; fi
+if grep -Ei 'Failed to recompile vanilla shader|couldn.t load vanilla shader|source=SHADER COMPILER, type=ERROR|captura obstruida|Caught error loading resourcepacks|GL_INVALID|ShaderCompileException|disabling shaders|failed to load shaderpack|Zenith effects failed|stopped after an error' build/cliente.log; then exit 1; fi
