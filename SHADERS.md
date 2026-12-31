@@ -23,6 +23,8 @@ As versões foram selecionadas no Modrinth para Iris em 1.21.1. Os hashes estão
 
 ## Provas no GitHub Actions
 
+A [execução integrada](https://github.com/toinsql/FLOODBORN/actions/runs/53019526802) passou com os seis shaders no [manifesto testado](https://github.com/toinsql/FLOODBORN/blob/b73d80039aad52156f7f9c63397c419da42c32df/manifesto.txt). Foram 30 capturas do cliente completo, com pegadas, sombras e céu. O servidor iniciou no trabalho de Kappa. As cenas de combate e do oceano vêm dos ensaios especializados abaixo.
+
 | Execução | Cobertura |
 | --- | --- |
 | [WorldGen](https://github.com/toinsql/ToinPiratesWorldGen/actions/runs/53019216335) | Trilha de botas, giro, aproximação, horizonte e vista lateral das nuvens nos seis pacotes. |
