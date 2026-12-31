@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }
       - uses: actions/checkout@v4
-        with: { repository: toinsql/ToinPiratesWorldGen, ref: 35b8847e3b54f36640281e26a9ba0bbd63791f0c, path: wg }
+        with: { repository: toinsql/ToinPiratesWorldGen, ref: 9c28151f27144737f5a6232c88a96cd45a261751, path: wg }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
