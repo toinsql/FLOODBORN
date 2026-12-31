@@ -259,4 +259,4 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | [YUNG's Better Ocean Monuments](https://modrinth.com/project/3dT9sgt4) | `YungsBetterOceanMonuments-1.21.1-NeoForge-4.1.2.jar` |
 | [Zeta](https://modrinth.com/project/MVARlG2f) | `Zeta-1.1-41.jar` |
 | [§9§lVanil§b§lletix §c[§f1.2.0§c].zip](https://modrinth.com/project/CiFGzRV9) | `§9§lVanil§b§lletix §c[§f1.2.0§c].zip` |
-| [§lE-LITE shaders 5.1.5.zip](https://modrinth.com/project/LTvf5Tji) | `§lE-LITE shaders 5.1.5.zip` |
+| [§lE-LITE shaders 5.2.zip](https://modrinth.com/project/LTvf5Tji) | `§lE-LITE shaders 5.2.zip` |

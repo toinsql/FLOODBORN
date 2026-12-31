@@ -1,4 +1,4 @@
-"""Confere referências locais explícitas nos modelos dos mods do FLOODBORN."""
+"""Confere modelos, fontes GLSL e texturas locais nos sete mods do FLOODBORN."""
 import json
 from pathlib import Path
 import struct
@@ -31,11 +31,26 @@ def conferir(pasta):
                     alvo = f'assets/{dominio}/{tipo}/{caminho}.{ext}'
                     if dominio in dominios and alvo not in nomes:
                         erros.append(f'{mod} / {nome} pede {alvo}')
+            programas = [n for n in nomes if '/shaders/core/' in n and n.endswith('.json')]
+            for nome in sorted(programas):
+                programa = json.loads(jar.read(nome))
+                for etapa, ext in (('vertex', 'vsh'), ('fragment', 'fsh')):
+                    ref = programa.get(etapa, '')
+                    dominio, _, caminho = ref.partition(':')
+                    if dominio in dominios:
+                        fonte = f'assets/{dominio}/shaders/core/{caminho}.{ext}'
+                        if fonte not in nomes or not jar.read(fonte).strip():
+                            erros.append(f'{mod} / {nome} sem fonte {fonte}')
+            imagens = [n for n in nomes if n.startswith('assets/') and n.endswith('.png')]
+            for nome in sorted(imagens):
+                png = jar.read(nome)  # também valida o CRC da entrada no JAR
+                if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png) < 33 or png[12:16] != b'IHDR' or 0 in struct.unpack_from('>II', png, 16):
+                    erros.append(f'{mod} / PNG inválido em {nome}')
             if mod == 'tpirateswg':
                 png = jar.read('assets/tpirateswg/textures/gui/fb/pegada.png')
                 if struct.unpack_from('>II', png, 16) != (4, 4):
                     erros.append('A textura da pegada precisa medir 4 × 4 pixels')
-            print(f'{mod} — {len(modelos)} modelos')
+            print(f'{mod} — {len(modelos)} modelos, {len(imagens)} PNGs, {len(programas)} programas')
     if erros:
         sys.exit('\n'.join(erros))
 

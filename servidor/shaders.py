@@ -7,7 +7,7 @@ from zipfile import ZipFile
 packs = {
     'superDuperVanilla.zip': 11102,
     'Kappa_v5.3.zip': 10001,
-    '§lE-LITE shaders 5.1.5.zip': 10008,
+    '§lE-LITE shaders 5.2.zip': 10008,
     'photon_v1.4.zip': 10001,
     'ComplementaryUnbound_r5.10.1.zip': 32000,
     'ComplementaryReimagined_r5.10.1.zip': 32000,

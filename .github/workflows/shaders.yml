@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pack: ['Kappa_v5.3.zip', 'photon_v1.4.zip', 'superDuperVanilla.zip', '§lE-LITE shaders 5.1.5.zip', 'ComplementaryUnbound_r5.10.1.zip', 'ComplementaryReimagined_r5.10.1.zip']
+        pack: ['Kappa_v5.3.zip', 'photon_v1.4.zip', 'superDuperVanilla.zip', '§lE-LITE shaders 5.2.zip', 'ComplementaryUnbound_r5.10.1.zip', 'ComplementaryReimagined_r5.10.1.zip']
     env:
       PIRATES_MQDK_CLIENT_ROOT: ${{ github.workspace }}/wg/build/mqdk-client-pack
       PIRATES_MQDK_FULL: 'true'
@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0, filter: 'blob:none' }
       - uses: actions/checkout@v4
-        with: { repository: toinsql/ToinPiratesWorldGen, ref: ca1440f155b7653823d140aa3f86028411e4c9dc, path: wg }
+        with: { repository: toinsql/ToinPiratesWorldGen, ref: a54076f264af203c51030a80d6c21e0b98bc8a39, path: wg }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v4
