@@ -1,4 +1,4 @@
-floodborn	1	2026.12.30-1706
+floodborn	1	2026.12.31-1259
 #neoforge	21.1.268
 #servidor-sem	Controlling-
 #servidor-sem	appleskin-
@@ -267,7 +267,7 @@ sempre	65d9f51d263928a670d8dda07b0240d4463a57bb40acc9758921f7adbaa3b32c2963d9dd6
 sempre	522a9b5a49a702bb948bab795a375631db19bf3a4d52fef45460c7bd4b47ce7510909960db757109d87a4db7a21d7294d80e5695f1e25126b8062bbb7ab790bb	980010	mods/wildex-3.0.0.jar	https://cdn.modrinth.com/data/NiLz1hiU/versions/bTs8kSoW/wildex-3.0.0.jar
 sempre	a4f365d6bcdab12a300d88a20225550ad387dcc1e48ccbf4a252477f9ff2959ed8f6ece27cb3bdd233bfaaeada70fab598c320cf2e04fb439e44ad1ce357bccd	2355562	mods/winter_drop_ruined_1.21.1_(v.1.108).jar	https://cdn.modrinth.com/data/I0Pc5f4a/versions/A640sCnx/winter_drop_ruined_1.21.1_%28v.1.108%29.jar
 sempre	583de19b927ce8050c2b7d5e60b75accc69e325e5aac85c27994c82a9dec2e4e078343fa1d4c3a10d4bd7e0e524e0b3b246a18cf03db01e363a1e6f865adcf48	1118651	mods/yet_another_config_lib_v3-3.8.2+1.21.1-neoforge.jar	https://cdn.modrinth.com/data/1eAoo2KR/versions/7TVdVtxF/yet_another_config_lib_v3-3.8.2%2B1.21.1-neoforge.jar
-sempre	8196e96ef23722ec4227673254688ee13482a8ad3c563bc744c19cf3bc1714c417ad6cd852e5e751c3b01bf00b7404299aebe071d836b9c0a222450a5279cae5	26187376	mods/zenith-bosses-2.1.3.jar	https://github.com/toinsql/FLOODBORN/releases/download/arquivos/8196e96ef2-zenith-bosses-2.1.3.jar
+sempre	2c740df716005e509c986981db0186e681beeb1379401430e0560e0cc3e4f310c054182b922960a67ef6b365d248d9fa4e6190d3b226a84207c2923d21c9e259	26187805	mods/zenith-bosses-2.1.4.jar	https://github.com/toinsql/FLOODBORN/releases/download/arquivos/2c740df716-zenith-bosses-2.1.4.jar
 inicial	27fdde2f959d49f277343fa4e0d00e0dd2410a1910dc1c9722ff7e67169ee734d0727c10b80d6f82463b86ba8b97c0361936ecdaa952f975573d1e73d2533909	244	options.txt	https://raw.githubusercontent.com/toinsql/FLOODBORN/6ce7d04bac46b682e68349dca199c34357a8f3c6/arquivos/options.txt
 inicial	09544efccdb63bbd6a2f583184bea82cfe01c78cd36f9bf9343cd8cc0243b19d7993aa280481d42c68c4b19e6abb3b52346d93115d48b50e1e37be9c53efafb9	1881476	resourcepacks/Fluid & Foolish 1.0.1.zip	https://cdn.modrinth.com/data/fQdwNxte/versions/UAp4jRDk/Fluid%20%26%20Foolish%201.0.1.zip
 inicial	3c2d7a2f6eba7227ece239f1c06fa0023f513f278b9e07fe85dd5126eb5b663fe82f4dc0e48a69764221312fbb07f2c7ac817951512ecb11e0c232647a90989d	12033598	shaderpacks/Aurora Fantasy.5.6.1.zip	https://cdn.modrinth.com/data/ZuJPfLHp/versions/HNBXhE8Y/Aurora%20Fantasy.5.6.1.zip
