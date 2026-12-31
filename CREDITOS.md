@@ -52,6 +52,9 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | [Arsenal: Weaponry](https://modrinth.com/project/CANG4ncr) | `arsenal-21.1-Neo-5.jar` |
 | [Artifacts](https://modrinth.com/project/P0Mu4wcQ) | `artifacts-neoforge-13.2.5.jar` |
 | [Aures - Sea Dwellers](https://modrinth.com/project/g2dqKlDd) | `seadwellers-1.0.0-neoforge-1.21.1.jar` |
+| [Kappa_v5.3.zip](https://modrinth.com/project/Y8161YLz) | `Kappa_v5.3.zip` |
+| [ComplementaryUnbound_r5.10.1.zip](https://modrinth.com/project/R6NEzAwj) | `ComplementaryUnbound_r5.10.1.zip` |
+| [ComplementaryReimagined_r5.10.1.zip](https://modrinth.com/project/HVnmMxH1) | `ComplementaryReimagined_r5.10.1.zip` |
 | [Aurora Fantasy.5.6.1.zip](https://modrinth.com/project/ZuJPfLHp) | `Aurora Fantasy.5.6.1.zip` |
 | [AzureLib](https://modrinth.com/project/7zlUOZvb) | `azurelib-neo-1.21.1-3.2.11.jar` |
 | [BadOptimizations](https://modrinth.com/project/g96Z4WVZ) | `BadOptimizations-3.0.1-1.20.6-1.21.8.jar` |
@@ -256,4 +259,4 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 | [YUNG's Better Ocean Monuments](https://modrinth.com/project/3dT9sgt4) | `YungsBetterOceanMonuments-1.21.1-NeoForge-4.1.2.jar` |
 | [Zeta](https://modrinth.com/project/MVARlG2f) | `Zeta-1.1-41.jar` |
 | [§9§lVanil§b§lletix §c[§f1.2.0§c].zip](https://modrinth.com/project/CiFGzRV9) | `§9§lVanil§b§lletix §c[§f1.2.0§c].zip` |
-| [§lE-LITE shaders 5.1.5.zip](https://modrinth.com/project/LTvf5Tji) | `§lE-LITE shaders 5.1.5.zip` |
+| [§lE-LITE shaders 5.2.zip](https://modrinth.com/project/LTvf5Tji) | `§lE-LITE shaders 5.2.zip` |
