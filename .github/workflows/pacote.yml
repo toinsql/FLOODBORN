@@ -20,7 +20,7 @@ on:
         type: boolean
   push:
     branches: [main, teste]
-    paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'instancia/**', '.github/workflows/pacote.yml']
+    paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'servidor/visuais.py', 'instancia/**', '.github/workflows/pacote.yml']
 permissions:
   contents: write
 concurrency: pacote-${{ github.ref }}
@@ -56,6 +56,9 @@ jobs:
       - name: Provar (jogador e servidor de verdade)
         if: env.SO_VER != '1'
         run: python3 servidor/provar.py /tmp/prova ${{ inputs.sem_prova && '--so-jogador' || '' }}
+      - name: Conferir modelos e textura das pegadas
+        if: env.SO_VER != '1'
+        run: python3 servidor/visuais.py /tmp/prova/jogador/mods
       - name: Liberar
         if: env.SO_VER != '1'
         run: |
