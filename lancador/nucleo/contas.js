@@ -1,5 +1,5 @@
 'use strict';
-// Quem joga. A chave de tudo e o "dono": uma conta que tem o Minecraft, confirmada uma vez. Depois dela, o jogo offline fica liberado com qualquer nome.
+// Contas locais e logins do Minecraft.
 const fsp = require('node:fs/promises'), path = require('node:path'), crypto = require('node:crypto'), http = require('node:http');
 const rede = require('./rede'), lugares = require('./lugares');
 
@@ -173,11 +173,11 @@ async function confirmar(conta) {
 
 /** `cofre` tranca as fichas com a chave do usuario do sistema: { trancar(texto) -> texto, abrir(texto) -> texto }. */
 class Contas {
-    constructor(lugar, cofre) { this.arquivo = path.join(lugar.raiz, 'contas.json'); this.cofre = cofre; this.dono = null; this.lista = []; this.atual = ''; }
+    constructor(lugar, cofre) { this.arquivo = path.join(lugar.raiz, 'contas.json'); this.cofre = cofre; this.lista = []; this.atual = ''; }
     async ler() {
         const j = await rede.lerJson(this.arquivo);
         if (!j) return this;
-        this.dono = j.dono || null; this.atual = j.atual || '';
+        this.atual = j.atual || '';
         this.lista = (j.lista || []).map(c => { let f = {}; try { if (c.trancado) f = JSON.parse(this.cofre.abrir(c.trancado)); } catch { /* outro usuario ou outro computador: entra de novo */ } const { trancado, ...resto } = c; return { ...resto, ...f }; });
         return this;
     }
@@ -188,25 +188,24 @@ class Contas {
             return trancado ? { ...c, trancado } : c;
         });
         // Um de cada vez: duas gravacoes juntas disputariam o mesmo arquivo.
-        return this.fila = (this.fila || Promise.resolve()).catch(() => {}).then(() => rede.escrever(this.arquivo, JSON.stringify({ dono: this.dono, atual: this.atual, lista }, null, 1)));
+        return this.fila = (this.fila || Promise.resolve()).catch(() => {}).then(() => rede.escrever(this.arquivo, JSON.stringify({ atual: this.atual, lista }, null, 1)));
     }
     get(id = this.atual) { return this.lista.find(c => c.id === id) || null; }
-    /** Poe ou troca uma conta de verdade e, na primeira, libera o jogo offline. */
     async entrar(conta) {
         const c = { ...conta, id: conta.uuid }; delete c.ativa;
         const i = this.lista.findIndex(x => x.id === c.id);
         if (i < 0) this.lista.push(c); else this.lista[i] = { ...this.lista[i], ...c };
-        this.dono ??= { nome: c.nome, uuid: c.uuid, desde: new Date().toISOString() };
         this.atual = c.id;
         await this.gravar();
         return c;
     }
-    async offline(nome) {
-        if (!this.dono) throw new Recusa('Entre uma vez com uma conta que tenha o Minecraft para liberar o jogo offline.', 'sem_dono');
-        if (!nomeVale(nome)) throw new Recusa('O nome precisa ter de 3 a 16 letras, números ou _.', 'nome');
+    async offline(nome, veste) {
+        if (typeof nome !== 'string' || !nomeVale(nome)) throw new Recusa('O nome precisa ter de 3 a 16 letras, números ou _.', 'nome');
         const uuid = uuidDe(nome), id = 'offline-' + nome.toLowerCase();
         const velho = this.lista.find(c => c.id === id);
-        if (velho) Object.assign(velho, { nome, uuid }); else this.lista.push({ id, tipo: 'offline', nome, uuid });
+        const conta = velho || { id, tipo: 'offline' };
+        Object.assign(conta, { nome, uuid, veste: veste || conta.veste || 'capitao' });
+        if (!velho) this.lista.push(conta);
         this.atual = id;
         await this.gravar();
         return this.get();

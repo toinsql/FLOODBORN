@@ -8,7 +8,7 @@ Feito em Electron. Não usa o Prism: baixa o Java e o Minecraft da Mojang, roda 
 
 - Tipo de conta: **Personal Microsoft accounts only**.
 - *Authentication*: `http://localhost` em **Mobile and desktop applications**.
-- O Minecraft só aceita o login depois que a Mojang libera esse ID, pedido em [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid). Até lá, o launcher explica isso na tela, e a entrada é pela conta do Prism ou do launcher do Minecraft que já esteja no computador. Quando liberarem, passa a funcionar sem versão nova.
+- O Minecraft só aceita o login depois que a Mojang libera esse ID, pedido em [aka.ms/mce-reviewappid](https://aka.ms/mce-reviewappid). Até lá, o launcher explica isso na tela, e dá para criar um pirata offline ou usar a conta do Prism ou do launcher do Minecraft que já esteja no computador. Quando liberarem, passa a funcionar sem versão nova.
 
 ## Contas
 
@@ -17,7 +17,7 @@ Feito em Electron. Não usa o Prism: baixa o Java e o Minecraft da Mojang, roda 
 | Microsoft | Login no navegador. O launcher nunca vê a senha |
 | Prism | Lê o `accounts.json` e renova o login com o mesmo cadastro que o criou. O arquivo do Prism não é alterado |
 | Launcher do Minecraft | Lê quem está logado e confere na Mojang. As versões novas trancam a chave no cofre do Windows, e o launcher **não** abre esse cofre: a pessoa joga com o nome e a skin da conta, mas não entra em servidores que exigem login da Mojang. O do FLOODBORN não exige |
-| Offline | Só depois de uma das três acima, uma vez |
+| Offline | Disponível desde a primeira abertura. O jogador escolhe nome e skin sem login. O UUID depende do nome, inclusive das maiúsculas e minúsculas |
 
 As chaves ficam cifradas pelo sistema (`safeStorage`) e nunca chegam à tela.
 

@@ -29,7 +29,7 @@ const imagem = p => p && 'data:image/png;base64,' + p.png.toString('base64');
 const peleDa = c => c && (peles.get(c.veste) || (c.minha ? { id: 'conta', nome: 'Skin da conta', fina: c.minha.fina, png: Buffer.from(c.minha.png, 'base64') } : null));
 function visao() {
     const olha = c => { const p = peleDa(c); return { id: c.id, tipo: c.tipo, nome: c.nome, uuid: c.uuid, veste: p?.id || '', pele: imagem(p), fina: !!p?.fina, daConta: c.minha ? { pele: 'data:image/png;base64,' + c.minha.png, fina: c.minha.fina } : null }; };
-    return { ...e, achadas: achadas.map(({ tipo, nome, uuid }) => ({ tipo, nome, uuid })), contas: contas.lista.map(olha), atual: contas.atual, dono: contas.dono, peles: peles.lista.map(p => ({ id: p.id, nome: p.nome, fina: p.fina, pronta: !!p.pronta, pele: imagem(p) })), memoria: { total, sozinha: jogo.memoriaPara(total) } };
+    return { ...e, achadas: achadas.map(({ tipo, nome, uuid }) => ({ tipo, nome, uuid })), contas: contas.lista.map(olha), atual: contas.atual, peles: peles.lista.map(p => ({ id: p.id, nome: p.nome, fina: p.fina, pronta: !!p.pronta, pele: imagem(p) })), memoria: { total, sozinha: jogo.memoriaPara(total) } };
 }
 let marcado;
 const mandar = () => { if (marcado) return; marcado = setTimeout(() => { marcado = null; if (janela && !janela.isDestroyed()) janela.webContents.send('estado', visao()); }, 40); };
@@ -151,7 +151,7 @@ const pedidos = {
         muda({ instancias: await mudanca.procurar([...prism(), ...onde]) });
         if (!await procurarContas(onde) && !e.instancias.length) throw new Error('Não achei nenhuma conta do Minecraft nessa pasta.');
     },
-    async offline(nome, veste) { const c = await contas.offline(String(nome).trim()); if (peles.get(veste)) c.veste = veste; await contas.gravar(); await vestirAtual(); mandar(); },
+    async offline(nome, veste) { await contas.offline(typeof nome === 'string' ? nome.trim() : '', peles.get(veste)?.id); await vestirAtual(); mandar(); },
     async escolher(id) { await contas.escolher(id); await vestirAtual(); mandar(); },
     async sair(id) { await contas.sair(id); await procurarContas(); await vestirAtual(); mandar(); },
     async vestir(id) { const c = contas.get(); if (!c || id !== 'conta' && !peles.get(id)) return; c.veste = id; await contas.gravar(); await vestirAtual(); mandar(); },

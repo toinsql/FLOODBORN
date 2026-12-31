@@ -56,14 +56,14 @@ addEventListener('keydown', v => { if (v.key === 'Escape') { fechaMenu(); if (fo
 
 function janela(...filhos) { const d = h('dialog', ...filhos); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d; }
 function tirarConta(c) {
-    const d = janela(h('h2', 'Tirar ' + c.nome + '?'), h('p', c.tipo === 'offline' ? 'O pirata sai da lista. Mundos e itens continuam guardados, e o mesmo nome volta a usá-los.' : 'O login sai deste launcher. O Prism e o launcher do Minecraft continuam como estão, e o jogo offline segue liberado.'),
+    const d = janela(h('h2', 'Tirar ' + c.nome + '?'), h('p', c.tipo === 'offline' ? 'O pirata sai da lista. Mundos e itens continuam guardados, e o mesmo nome volta a usá-los.' : 'O login sai deste launcher. O Prism e o launcher do Minecraft continuam como estão.'),
         h('div.botoes', h('button.cinza', { onclick: () => d.close() }, 'Deixar'), h('button.verde', { onclick: () => { d.close(); fazer('sair', c.id); } }, 'Tirar')));
 }
 function novoPirata() {
     let veste = 'capitao'; const erro = h('div.erro-campo', { role: 'alert' }), nome = h('input', { type: 'text', maxlength: '16', placeholder: 'Nome do pirata', 'aria-label': 'Nome do pirata', spellcheck: 'false', oninput: () => { erro.textContent = nome.value && !/^\w*$/.test(nome.value) ? 'Só letras sem acento, números e _.' : ''; } });
     const opcoes = [...e.peles.filter(p => p.pronta)].map(p => h('button.peca', { type: 'button', 'aria-pressed': String(p.id === veste), onclick: v => { veste = p.id; opcoes.forEach(o => o.setAttribute('aria-pressed', String(o === v.currentTarget))); } }, corpo(h('canvas'), p.pele, p.fina), h('span', p.nome)));
-    const d = janela(h('form', { onsubmit: async v => { v.preventDefault(); try { await pedir('offline', nome.value, veste); d.close(); forcaEmbarque = false; tudo(); } catch (x) { erro.textContent = x.message; nome.focus(); } } },
-        h('h2', 'Novo pirata'), h('p', 'No servidor, o nome é o seu personagem: guarde bem e use sempre o mesmo.'), nome, erro, h('h3', 'Skin (dá para trocar depois, até por uma sua)'), h('div.escolhas', opcoes),
+    const d = janela(h('form', { onsubmit: async v => { v.preventDefault(); try { await pedir('offline', nome.value, veste); d.close(); forcaEmbarque = false; ir('jogar'); } catch (x) { erro.textContent = x.message; nome.focus(); } } },
+        h('h2', 'Novo pirata'), h('p', 'Use de 3 a 16 letras sem acento, números ou _. Para voltar ao mesmo personagem, mantenha as maiúsculas e minúsculas.'), nome, erro, h('h3', 'Escolha uma skin ou importe um PNG depois na aba Skins'), h('div.escolhas', opcoes),
         h('div.botoes', h('button.cinza', { type: 'button', onclick: () => d.close() }, 'Voltar'), h('button.verde', 'Criar pirata'))));
     nome.focus();
 }
@@ -76,10 +76,10 @@ function embarque() {
     const ocupado = e.entrando;
     return h('div.embarque', h('div', letreiro(), h('div.caixa',
         ocupado ? [h('h2', 'Confirmando a conta...'), h('p', 'Se o navegador abriu, termine o login por lá. O launcher continua sozinho.'), h('button.cinza', { onclick: () => fazer('cancelarLogin') }, 'Cancelar')] : [
-            h('h2', e.dono ? 'Quem vai jogar?' : 'Bem-vindo a bordo'), h('p', e.dono ? 'Entre com outra conta ou crie um pirata offline.' : 'Entre uma vez com uma conta que tenha o Minecraft. Depois dá para jogar offline, com o nome e a skin que quiser.'),
+            h('h2', e.contas.length ? 'Quem vai jogar?' : 'Bem-vindo a bordo'), h('p', 'Crie um pirata offline ou entre com uma conta do Minecraft.'),
+            h('button.cartao', { onclick: novoPirata }, icone('nome'), h('span', h('b', 'Criar pirata offline'), h('small', 'Escolha seu nome e sua skin sem fazer login'))),
             e.achadas.map(a => h('button.cartao', { onclick: () => entrar('usarAchada', a.uuid) }, bloco(a.tipo), h('span', h('b', 'Entrar como ' + a.nome), h('small', a.tipo === 'prism' ? 'Achei no Prism Launcher' : 'Achei no launcher do Minecraft')))),
             h('button.cartao', { onclick: () => entrar('microsoft') }, icone('microsoft'), h('span', h('b', 'Entrar com a Microsoft'), h('small', e.cliente ? 'Abre o navegador' : 'Ainda não configurado neste launcher'))),
-            e.dono && h('button.cartao', { onclick: novoPirata }, icone('nome'), h('span', h('b', 'Criar pirata offline'), h('small', 'Liberado por ' + e.dono.nome))),
             h('div', h('button.elo.pequeno', { onclick: () => fazer('procurarPrism') }, 'Meu Prism fica em outra pasta')),
             e.contas.length ? h('div', h('button.elo.pequeno', { onclick: () => { forcaEmbarque = false; tudo(); } }, 'Voltar')) : h('div', h('button.elo.pequeno', { onclick: () => fazer('site', 'comprar') }, 'Não tenho o Minecraft'))])));
 }
