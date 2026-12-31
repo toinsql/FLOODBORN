@@ -26,6 +26,6 @@ pathlib.Path(sys.argv[1], 'config/iris.properties').write_text(
 PY
 timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" bash gradlew runClientLite -Pneo_version=21.1.268 --console=plain >build/cliente.log 2>&1 || { tail -80 build/cliente.log; exit 1; }
 grep -E 'shader ativo true nuvens true malhas [1-9]' build/cliente.log
-grep -E '[1-9][0-9]* pegadas' build/cliente.log
-for shot in ceu pegadas giro perto; do test -s "$game/screenshots/cena_fb_$shot.png"; done
+grep -E 'trilha [1-9][0-9]* pegadas' build/cliente.log
+for shot in ceu pegadas giro perto nuvens; do test -s "$game/screenshots/cena_fb_$shot.png"; done
 if grep -Ei 'GL_INVALID|ShaderCompileException|disabling shaders|failed to load shaderpack|Zenith effects failed|stopped after an error' build/cliente.log; then exit 1; fi
