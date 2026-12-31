@@ -1,0 +1,1 @@
+ResolutionScale=1.0

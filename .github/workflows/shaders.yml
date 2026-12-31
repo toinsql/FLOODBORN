@@ -1,33 +1,55 @@
-name: Validar shaders
-# Dois jeitos de chegar aqui: o formulario (botao "Run workflow") ou qualquer mudanca que chega a main.
-# A mudanca so chega aos jogadores e ao servidor quando o manifesto.txt e gravado, no fim, depois da prova.
+name: FLOODBORN com Iris
 on:
   push:
     branches: [qa-shaders-floodborn]
-    paths: ['arquivos/**', 'downloads.tsv', 'montar.py', 'atualizador.jar', 'servidor.jar', 'servidor/*.txt', 'servidor/visuais.py', 'instancia/**', '.github/workflows/pacote.yml']
+    paths: ['arquivos/**', 'downloads.tsv', 'manifesto.txt', 'servidor/**', '.github/workflows/shaders.yml']
 permissions:
   contents: read
-concurrency: shader-${{ github.ref }}
 jobs:
-  pacote:
+  jogo:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 36
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ['Kappa_v5.3.zip']
     env:
-      GH_TOKEN: ${{ github.token }}
-      PYTHONUNBUFFERED: '1'
+      PIRATES_MQDK_CLIENT_ROOT: ${{ github.workspace }}/wg/build/mqdk-client-pack
+      PIRATES_MQDK_FULL: 'true'
+      PIRATES_MQDK_SEED: '12345678'
+      PIRATES_QA_SURVIVE: cena_pegadas
+      PIRATES_SHADER_QA: ${{ matrix.pack }}
+      PIRATES_QA_JANELA: 960x540
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
     steps:
-      # O historico inteiro diz em que commit cada arquivo ficou como esta. ref: a ponta do ramo, mesmo que tenha andado enquanto isto esperava.
       - uses: actions/checkout@v4
-        timeout-minutes: 5
-        with: { fetch-depth: 0, filter: 'blob:none', ref: '${{ github.ref_name }}' }
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/checkout@v4
+        with: { repository: toinsql/ToinPiratesWorldGen, ref: fbd1b4563546ed74f84b80de0dcb14c7dc8a0340, path: wg }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - name: Montar o manifesto
-        if: env.SO_VER != '1'
-        run: python3 montar.py
-      - name: Provar (jogador e servidor de verdade)
-        if: env.SO_VER != '1'
-        run: python3 servidor/provar.py /tmp/prova ${{ inputs.sem_prova && '--so-jogador' || '' }}
-      - name: Conferir modelos e textura das pegadas
-        if: env.SO_VER != '1'
-        run: python3 servidor/visuais.py /tmp/prova/jogador/mods
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Instalação e recursos
+        run: |
+          python3 montar.py
+          flags=()
+          if [ "$PIRATES_SHADER_QA" != Kappa_v5.3.zip ]; then flags+=(--so-jogador); fi
+          python3 servidor/provar.py /tmp/prova "${flags[@]}"
+          python3 servidor/visuais.py /tmp/prova/jogador/mods
+          python3 servidor/shaders.py /tmp/prova/jogador/shaderpacks
+          mkdir -p "$PIRATES_MQDK_CLIENT_ROOT"
+          mv /tmp/prova/jogador "$PIRATES_MQDK_CLIENT_ROOT/leve"
+      - name: Cliente completo em mundo descartável
+        working-directory: wg
+        run: bash ../servidor/cliente-shaders.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cliente-${{ strategy.job-index }}
+          retention-days: 5
+          path: |
+            wg/build/cliente.log
+            wg/build/mqdk-client-pack/leve/screenshots/
+            wg/build/mqdk-client-pack/leve/logs/latest.log
+            wg/build/mqdk-client-pack/leve/crash-reports/
