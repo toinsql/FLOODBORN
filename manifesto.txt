@@ -1,4 +1,4 @@
-floodborn	1	2027.01.01-2103
+floodborn	1	2027.01.01-2127
 #neoforge	21.1.268
 #servidor-sem	Controlling-
 #servidor-sem	appleskin-
@@ -257,7 +257,7 @@ sempre	7464b1556250ceee25b4b531e07f65568c98a9d26f97232c1f6016be63ff243891de8283e
 sempre	e121f741a8f6e6f3b76fcb7abb08076a48c44e6b566e4b95096615139af6a56dbfeb0b4a49a55e0a1f4d8bb40f78c4ac9fa7408996f4bcedef3d94f5ebb9dbbe	2786052	mods/takesapillage-neoforge-1.0.13+mc1.21.1.jar	https://cdn.modrinth.com/data/QOJOg1gE/versions/Oha8grb6/takesapillage-neoforge-1.0.13%2Bmc1.21.1.jar
 sempre	b9348f7014e2ff4b65741934ea5ef77e7034dba73491a7bc3189ebf24df2a0fc6abf35bd2d4b00a7b0fe079825828c4de9cd17a51f25027e8e972f62d74adca1	368997	mods/tide-extra-compatibility-2.3.0.jar	https://cdn.modrinth.com/data/goMfyYSL/versions/mBsiIcyG/tide-extra-compatibility-2.3.0.jar
 sempre	a6ee50e7b1a31e3d12641827ada1816da08c6185ca6447a23c7f90bf4964c022c8dafd8d9df865b4c2368365b21114d326bd5eabde1c76392123d3e9b4b6111f	2155309	mods/tide-neoforge-1.21.1-2.1.1.jar	https://cdn.modrinth.com/data/die1AF7i/versions/1ki6UyqV/tide-neoforge-1.21.1-2.1.1.jar
-sempre	fc62fd7475cb80da35a66405b4dd79a316f26a622f911f0ff84f8a47b33f4e207fcb2aa91486ec7d7ede318116cc11db80931b439e3116462b9fac55cf21bb11	76196925	mods/tpirateswg-2.0.0.jar	https://raw.githubusercontent.com/toinsql/FLOODBORN/aad88f20d2ebf9a54492d6399c612db8e09693e2/anexos/tpirateswg-2.0.0.jar
+sempre	7f49194706a750b536a2f3e9795199d4c7f1593421f8e64faf64312d4781924c545c0a97abdfb891fbfc1457e602874ad422b0df8ec7db20c95e6432563c4d19	76200728	mods/tpirateswg-2.0.0.jar	https://raw.githubusercontent.com/toinsql/FLOODBORN/df2140c7383fae049a866c08ff2b86b9d38e9248/anexos/tpirateswg-2.0.0.jar
 sempre	77ae3f94fe92a03e4c720f7c8c9290650164e8333e5cf5269e8a6fd630b24c9095573e1f243c0b4db686dd463a98a33969c221b286281cfaea701e23bf8bda32	1363278	mods/treasures_of_the_dead-0.9.0-1.21.1.jar	https://cdn.modrinth.com/data/95Rx81bQ/versions/gu4iR38f/treasures_of_the_dead-0.9.0-1.21.1.jar
 sempre	6e01386c8ce94e947a6d1a3d7e363ba75c94eba3f934a994c43062208ab9e1a54d9d118e4cdaef94861ecf01fa9e41380fdc335c3507d7d4f3b0db89d52c4968	21903598	mods/tunes_n_tomes-1.1.0-HOTFIX.jar	https://edge.forgecdn.net/files/8370/271/tunes_n_tomes-1.1.0-HOTFIX.jar
 sempre	737f90071ce9d47187557f9215037d078f07fde9d02f5e0293f8abefc94224d89c7a21d060d72a9aefe0d46eebf54d1ac27a191d0b44189e4ed24b98f347178b	556462	mods/u_sea-1.2.5+mc1.19-1.21.11.jar	https://cdn.modrinth.com/data/2a8fg8M6/versions/vEr4Tzbr/u_sea-1.2.5%2Bmc1.19-1.21.11.jar
