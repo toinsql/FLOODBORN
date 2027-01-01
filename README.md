@@ -7,10 +7,10 @@ Modpack de Minecraft 1.21.1 (NeoForge). O jogo se atualiza sozinho antes de abri
 **No launcher do FLOODBORN (recomendado)**
 
 1. Baixe o `FLOODBORN-launcher.exe` na [página de versões](https://github.com/toinsql/FLOODBORN/releases/latest) (no Linux, o `.AppImage`).
-2. Abra e entre uma vez com uma conta que tenha o Minecraft. Se você já usa o Prism ou o launcher do Minecraft neste computador, a conta aparece pronta para escolher.
+2. Escolha *Criar pirata offline*, digite seu nome, selecione uma skin e clique em *Criar pirata*. Também dá para entrar com a Microsoft ou usar uma conta do Prism ou do launcher do Minecraft.
 3. Clique em *Instalar*. Ele baixa o Java, o NeoForge e o pacote (cerca de 2 GB); depois, só o que mudar.
 
-Dali em diante dá para jogar offline com o nome que quiser (*menu da conta* → *Criar pirata offline*) e trocar a skin na aba *Skins*: ela vai para o jogo e todos veem no servidor. Quem jogava pelo Prism pode trazer mundos e ajustes com um clique.
+Para voltar ao mesmo personagem no servidor, use o mesmo nome, inclusive nas maiúsculas e minúsculas. Na aba *Skins*, você pode trocar de skin ou importar um PNG em *Abrir PNG*. Para criar outro personagem, abra o menu da conta e escolha *Criar pirata offline*. Quem jogava pelo Prism pode trazer mundos e ajustes com um clique.
 
 O Windows pode avisar que não conhece o programa, porque ele não tem assinatura paga: *Mais informações* → *Executar assim mesmo*.
 
@@ -25,6 +25,8 @@ A memória do jogo se ajusta sozinha ao computador: 3 GB num notebook de 8 GB, a
 **Notebook fraco**
 
 Na primeira abertura o jogo olha a memória e o vídeo e escolhe um conjunto: *Batata*, *Leve*, *Médio* ou *Bonito*. O Batata é o do notebook de 8 GB sem placa de vídeo. Para trocar: *Opções*, botão *Desempenho*. Para mexer em cada coisa (nuvens, mar, velas, cordas, espuma): *Opções*, botão *Gráficos do mod*.
+
+Se mesmo assim o jogo ficar abaixo de 30 quadros, a opção *Mínimo de 30 quadros* (na parte *Desempenho*) tira por um tempo o que mais pesa: espuma, fumaça, parte das nuvens e da vista ao longe. Ela não muda as suas escolhas e devolve tudo quando sobra folga.
 
 Ajuda bastante: jogar com o carregador na tomada, fechar o navegador e ter dois pentes de memória em vez de um.
 

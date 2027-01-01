@@ -20,17 +20,26 @@ test('numero offline e o mesmo que o servidor calcula', () => {
     assert.equal(contas.uuidDe('CapitaoTeste'), 'abc2489e-3a27-3b4a-9d18-a26a6341cf31'); // visto dentro do jogo
 });
 
-test('offline so depois de uma conta com o Minecraft, e as fichas nao ficam a vista', async () => {
+test('primeiro acesso offline guarda nome e skin sem consultar a rede', async () => {
+    fingir({});
     const c = await new contas.Contas(lugar, cofre).ler();
-    await assert.rejects(c.offline('Marujo'), { tipo: 'sem_dono' });
+    for (const n of ['ab', 'nome com espaco', 'Zé_do_mar', 'x'.repeat(17), null]) await assert.rejects(c.offline(n), { tipo: 'nome' });
+    assert.equal(c.lista.length, 0);
+    await c.offline('Marujo_1', 'corsaria');
+    const d = await new contas.Contas(lugar, cofre).ler();
+    assert.deepEqual(d.get(), { id: 'offline-marujo_1', tipo: 'offline', nome: 'Marujo_1', uuid: contas.uuidDe('Marujo_1'), veste: 'corsaria' });
+    assert.deepEqual(chamadas, []);
+});
+
+test('contas online e offline convivem e as fichas nao ficam a vista', async () => {
+    const c = await new contas.Contas(lugar, cofre).ler();
     await c.entrar({ tipo: 'microsoft', nome: 'Notch', uuid: contas.traco(ID), token: 'SEGREDO1', renova: 'SEGREDO2', vence: 5 });
-    for (const n of ['ab', 'nome com espaco', 'Zé_do_mar', 'x'.repeat(17)]) await assert.rejects(c.offline(n), { tipo: 'nome' });
     await c.offline('Marujo'); await c.offline('MARUJO');
     assert.equal(c.lista.length, 2); assert.equal(c.get().uuid, contas.uuidDe('MARUJO'));
     assert.doesNotMatch(fs.readFileSync(c.arquivo, 'utf8'), /SEGREDO/);
     const d = await new contas.Contas(lugar, cofre).ler();
     assert.equal(d.get(contas.traco(ID)).renova, 'SEGREDO2'); assert.equal(d.atual, 'offline-marujo');
-    await d.sair(contas.traco(ID)); await d.offline('Outro_1'); // sair da conta nao tranca de novo
+    await d.sair(contas.traco(ID)); await d.offline('Outro_1');
     // Cofre de outro usuario: a conta fica, sem ficha.
     await d.entrar({ tipo: 'prism', nome: 'B', uuid: '2', token: 'x', renova: 'y' });
     const e = await new contas.Contas(lugar, { ...cofre, abrir() { throw new Error(); } }).ler();
