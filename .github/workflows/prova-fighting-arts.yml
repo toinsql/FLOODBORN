@@ -1,0 +1,55 @@
+name: Prova do Fighting Arts novo
+on:
+  push:
+    branches: [qa-fighting-arts-0101]
+    paths: ['arquivos/**', 'downloads.tsv', 'manifesto.txt', 'servidor/**', '.github/workflows/prova-fighting-arts.yml']
+permissions:
+  contents: read
+jobs:
+  jogo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 36
+    strategy:
+      fail-fast: false
+      matrix:
+        pack: ['Kappa_v5.3.zip', '§lE-LITE shaders 5.2.zip']
+    env:
+      PIRATES_MQDK_CLIENT_ROOT: ${{ github.workspace }}/wg/build/mqdk-client-pack
+      PIRATES_MQDK_FULL: 'true'
+      PIRATES_MQDK_SEED: '12345678'
+      PIRATES_QA_SURVIVE: cena_pegadas
+      PIRATES_SHADER_QA: ${{ matrix.pack }}
+      PIRATES_QA_JANELA: 960x540
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      ALSOFT_DRIVERS: 'null'
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0, filter: 'blob:none' }
+      - uses: actions/checkout@v4
+        with: { repository: toinsql/ToinPiratesWorldGen, ref: 386e8b7275395a4a0287c73eaff4039b1c57927b, path: wg }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Instalação e recursos
+        run: |
+          python3 montar.py
+          flags=()
+          if [ "$PIRATES_SHADER_QA" != Kappa_v5.3.zip ]; then flags+=(--so-jogador); fi
+          python3 servidor/provar.py /tmp/prova "${flags[@]}"
+          python3 servidor/visuais.py /tmp/prova/jogador/mods
+          python3 servidor/shaders.py /tmp/prova/jogador/shaderpacks
+          mkdir -p "$PIRATES_MQDK_CLIENT_ROOT"
+          mv /tmp/prova/jogador "$PIRATES_MQDK_CLIENT_ROOT/leve"
+      - name: Cliente completo em mundo descartável
+        working-directory: wg
+        run: bash ../servidor/cliente-shaders.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cliente-${{ strategy.job-index }}
+          retention-days: 5
+          path: |
+            wg/build/cliente.log
+            wg/build/mqdk-client-pack/leve/screenshots/
+            wg/build/mqdk-client-pack/leve/logs/latest.log
+            wg/build/mqdk-client-pack/leve/crash-reports/
