@@ -1,8 +1,8 @@
 From bc653e3ffa21f440779c2dae627ae855fd1a9f1e Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Fri, 1 Jan 2027 20:41:46 +0000
-Subject: [PATCH] Minimo de 30 quadros em video integrado, Medio mais leve e
- queda do Architectury na abertura
+Subject: [PATCH 1/2] Minimo de 30 quadros em video integrado, Medio mais leve
+ e queda do Architectury na abertura
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01NnsWf41ixUQeZTemL6qvBi
@@ -597,3 +597,203 @@ index 0c3c14d..4f13a40 100644
      "ThinMotesMixin",
      "SeaReuseMixin",
      "SeaMarginMixin",
+
+From c3a99494d8f84d94f3cc96a0e053ade2b327afbf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 21:27:20 +0000
+Subject: [PATCH 2/2] Mapa que ainda nao nasceu nao para mais o servidor nem
+ derruba a pessoa
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01NnsWf41ixUQeZTemL6qvBi
+---
+ PROGRESS.md                                   |  4 +++
+ docs/smp/qa/reports/OTIMIZACAO.md             |  1 -
+ .../tpirateswg/tpirateswg/SmpChunkWait.java   | 10 +++++++
+ .../tpirateswg/mixin/ArrivalBlockMixin.java   | 20 ++++++++++++++
+ .../tpirateswg/mixin/ArrivalFallMixin.java    | 26 +++++++++++++++++++
+ .../tpirateswg/mixin/ArrivalMoveMixin.java    |  1 +
+ .../tpirateswg/mixin/ArrivalPoseMixin.java    | 20 ++++++++++++++
+ .../tpirateswg/mixin/ArrivalTickMixin.java    |  1 +
+ src/main/resources/tpirateswg.mixins.json     |  3 +++
+ 9 files changed, 85 insertions(+), 1 deletion(-)
+ create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalBlockMixin.java
+ create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalFallMixin.java
+ create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalPoseMixin.java
+
+diff --git a/PROGRESS.md b/PROGRESS.md
+index 5b6123b..621e912 100644
+--- a/PROGRESS.md
++++ b/PROGRESS.md
+@@ -2157,4 +2157,8 @@ O teste com a contagem renovada a cada quadro revelou que o Iris substitui getCl
+ - **Causa:** naquele PC a soma do processador pesa mais que o vídeo. Nos primeiros minutos o compilador do Java e a limpeza de memória disputam o mesmo processador com o jogo e com o servidor do mundo local.
+ - **Feito:** `FbRelief` (opção Mínimo de 30 quadros, quatro degraus, nada gravado), `FbPace` e `FbScale` por tempo e não por número de quadros, `FbSeaMesh` com mais folga em quadro lento, Médio com visão 8, simulação 5 e resolução 0,85, uma sombra de peixe por cardume e menos gotas no nível mais alto.
+ - **Queda consertada:** mod que cadastra evento do Architectury noutra linha durante a abertura fechava o jogo no menu com `ConcurrentModificationException`. Visto uma vez na bancada, com o JAR antigo desta rodada; a causa foi lida no código dele. `SafeListenersMixin` troca a lista em vez de mudá-la.
++- **Servidor parado por mapa que ainda não nasceu:** voando 60 s na mesma rota sobre mapa novo, o JAR antigo parou o servidor 12 vezes (pior 11,4 s) e o novo nenhuma. O pacote liga `prevent-moving-into-unloaded-chunks` do ServerCore, que o autor já usava, e `ArrivalPoseMixin` e `ArrivalBlockMixin` respondem sem esperar o chão.
++- **Queda no vazio:** no computador da pessoa o jogo diz que todo chunk existe (`ClientLevel.hasChunk`). Como os mixins `Arrival*` tiraram a espera do servidor, ela caía e morria depois de um teleporte no mundo próprio. `ArrivalFallMixin` a deixa parada até o chão chegar. Nove teleportes, nenhuma queda.
++- **Bloco de apoio velho:** depois do teleporte o servidor recarregava o mapa antigo para ler o bloco de apoio (22,7 s). `SmpChunkWait.forget` o esquece.
++- **PENDENTE:** em seis teleportes longos ainda houve uma parada de 4,8 s, em `Level.getFluidState` dentro de `Entity.move`.
+ - **Medidas e limites:** [OTIMIZACAO.md](docs/smp/qa/reports/OTIMIZACAO.md#quarta-rodada-mínimo-de-30-quadros-01012027-nuvem). **NÃO medido:** placa de vídeo real.
+diff --git a/docs/smp/qa/reports/OTIMIZACAO.md b/docs/smp/qa/reports/OTIMIZACAO.md
+index e1f7d17..6e92715 100644
+--- a/docs/smp/qa/reports/OTIMIZACAO.md
++++ b/docs/smp/qa/reports/OTIMIZACAO.md
+@@ -225,7 +225,6 @@ Pacote inteiro, mundo novo, 3.000 MB, 1920x991, jogo antigo e novo ao mesmo temp
+ | Médio, praia, 3º trecho | 12,6 | 30,5 |
+ | Médio, praia, 4º trecho | 10,1 | 49,4 |
+ | Médio, limite em 60 | 26,8 | 48,3 |
+-| Batata, mar à noite com mapa novo, versão final, 1º trecho | 68,1 | 74,2 |
+ 
+ - O primeiro minuto depois de entrar quase não muda (2 a 5 quadros com 2 núcleos): é o Java compilando o pacote.
+ - Pausa de limpeza de memória: a mais longa, no Remark, foi de 185 a 265 ms para 7 a 21 ms. Varredura em segundo plano de 31% para 16% do tempo.
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
+index 574022b..5970382 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
+@@ -28,4 +28,14 @@ public final class SmpChunkWait {
+         if (TOLD.size() < 64 && TOLD.add(who)) com.mojang.logging.LogUtils.getLogger().warn("[floodborn] {} pediu um chunk pronto durante a geracao; respondi vazio para nao travar", who);
+         return new EmptyLevelChunk(level, new ChunkPos(x, z), level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS));
+     }
++
++    /**
++     * O bloco de apoio continua sendo o do lugar antigo ate a pessoa pisar de novo. Quem o le fazia o servidor recarregar aquele mapa
++     * (22,7 s medidos). Apoio em mapa carregado, como o conves de um navio, fica.
++     */
++    public static void forget(net.minecraft.server.level.ServerPlayer p) {
++        if (p.mainSupportingBlockPos.isEmpty()) return;
++        var at = p.mainSupportingBlockPos.get();
++        if (!at.closerThan(p.blockPosition(), 8) && !p.serverLevel().getChunkSource().hasChunk(at.getX() >> 4, at.getZ() >> 4)) p.mainSupportingBlockPos = java.util.Optional.empty();
++    }
+ }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalBlockMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalBlockMixin.java
+new file mode 100644
+index 0000000..853f8bf
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalBlockMixin.java
+@@ -0,0 +1,20 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.Entity;
++import net.minecraft.world.level.block.Blocks;
++import net.minecraft.world.level.block.state.BlockState;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++/** "Em que bloco a pessoa esta?" num lugar que ainda nao nasceu: ar, por enquanto. Antes a pergunta parava o servidor ate o chao nascer (27 s medidos). */
++@Mixin(Entity.class)
++public abstract class ArrivalBlockMixin {
++    @Inject(method = "getInBlockState", at = @At("HEAD"), cancellable = true)
++    private void tpirateswg$later(CallbackInfoReturnable<BlockState> cir) {
++        if ((Object) this instanceof ServerPlayer p && p.getServer().isSameThread() && p.serverLevel().getChunkSource().getChunkNow(p.getBlockX() >> 4, p.getBlockZ() >> 4) == null)
++            cir.setReturnValue(Blocks.AIR.defaultBlockState());
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalFallMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalFallMixin.java
+new file mode 100644
+index 0000000..400dd52
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalFallMixin.java
+@@ -0,0 +1,26 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import net.minecraft.client.player.LocalPlayer;
++import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.level.chunk.status.ChunkStatus;
++import net.minecraft.world.phys.Vec3;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/**
++ * No computador da pessoa o jogo responde que todo chunk existe, entao ela caia pelo chao que ainda nao chegou. Antes o servidor parava
++ * ate o chao nascer e isso nao se via; como ele nao para mais, quem espera parada e ela.
++ */
++@Mixin(Player.class)
++public abstract class ArrivalFallMixin {
++    @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
++    private void tpirateswg$wait(Vec3 way, CallbackInfo ci) {
++        if (!((Object) this instanceof LocalPlayer p) || p.isSpectator()) return;
++        if (p.level().getChunkSource().getChunk(p.getBlockX() >> 4, p.getBlockZ() >> 4, ChunkStatus.FULL, false) != null) return;
++        p.setDeltaMovement(Vec3.ZERO);
++        p.resetFallDistance();
++        ci.cancel();
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalMoveMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalMoveMixin.java
+index c0fe4fb..ecd14ea 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalMoveMixin.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalMoveMixin.java
+@@ -16,6 +16,7 @@ public abstract class ArrivalMoveMixin {
+ 
+     @Inject(method = "handleMovePlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/server/level/ServerLevel;)V", shift = At.Shift.AFTER), cancellable = true)
+     private void tpirateswg$ground(ServerboundMovePlayerPacket packet, CallbackInfo ci) {
++        com.com.toin.tpirateswg.tpirateswg.SmpChunkWait.forget(player);
+         var chunks = player.serverLevel().getChunkSource();
+         int cx = player.getBlockX() >> 4, cz = player.getBlockZ() >> 4;
+         if (chunks.getChunkNow(cx, cz) != null) {
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalPoseMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalPoseMixin.java
+new file mode 100644
+index 0000000..4585a71
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalPoseMixin.java
+@@ -0,0 +1,20 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.world.entity.player.Player;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/** Para saber se a pessoa cabe em pe, o servidor olha os blocos em volta e esperava por chunk que ainda esta nascendo (9,6 s medidos). Ate ele chegar, vale a postura de antes. */
++@Mixin(Player.class)
++public abstract class ArrivalPoseMixin {
++    @Inject(method = "updatePlayerPose", at = @At("HEAD"), cancellable = true)
++    private void tpirateswg$ground(CallbackInfo ci) {
++        if (!((Object) this instanceof ServerPlayer p)) return;
++        var chunks = p.serverLevel().getChunkSource();
++        for (int x = p.getBlockX() - 2 >> 4; x <= p.getBlockX() + 2 >> 4; x++) for (int z = p.getBlockZ() - 2 >> 4; z <= p.getBlockZ() + 2 >> 4; z++)
++            if (chunks.getChunkNow(x, z) == null) { ci.cancel(); return; }
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalTickMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalTickMixin.java
+index 6e90983..897b693 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalTickMixin.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalTickMixin.java
+@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ public abstract class ArrivalTickMixin {
+     @Inject(method = "tickNonPassenger", at = @At("HEAD"), cancellable = true)
+     private void tpirateswg$ground(Entity entity, CallbackInfo ci) {
++        if (entity instanceof ServerPlayer q) com.com.toin.tpirateswg.tpirateswg.SmpChunkWait.forget(q);
+         if (entity instanceof ServerPlayer p && p.serverLevel().getChunkSource().getChunkNow(p.getBlockX() >> 4, p.getBlockZ() >> 4) == null) {
+             p.serverLevel().getChunkSource().move(p);
+             ci.cancel();
+diff --git a/src/main/resources/tpirateswg.mixins.json b/src/main/resources/tpirateswg.mixins.json
+index 4f13a40..5cf1cad 100644
+--- a/src/main/resources/tpirateswg.mixins.json
++++ b/src/main/resources/tpirateswg.mixins.json
+@@ -15,9 +15,11 @@
+     "PhysicsStepMixin",
+     "StepChunkMixin",
+     "BackSlotMixin",
++    "ArrivalBlockMixin",
+     "ArrivalChunkMixin",
+     "ArrivalLifeMixin",
+     "ArrivalMoveMixin",
++    "ArrivalPoseMixin",
+     "ArrivalTickMixin",
+     "ArrivalWaitMixin",
+     "ChunkWaitMixin",
+@@ -83,6 +85,7 @@
+     "SurfaceSequenceMixin"
+   ],
+   "client": [
++    "ArrivalFallMixin",
+     "FinaleWorldMixin",
+     "BackSlotScreenMixin",
+     "MainTargetAccessor",

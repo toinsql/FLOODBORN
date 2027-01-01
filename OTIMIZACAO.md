@@ -9,6 +9,7 @@
 3. **Memória.** A limpeza parava o jogo por até 0,26 s e tomava até 31% do tempo em segundo plano.
 4. **Mar.** A rebentação (Sable Seas) era remontada em todo quadro.
 5. **Ajudas que demoravam.** As reduções automáticas contavam quadros: quanto mais lento o jogo, mais tarde elas chegavam.
+6. **Mapa novo parava o servidor inteiro.** Quem avançava mais rápido que a criação do mapa fazia todos esperarem. Num servidor com gente, a trava seria de todo mundo.
 
 ## O que mudou
 
@@ -20,6 +21,7 @@
 | tpirateswg | Conserto de uma queda rara na abertura, causada pelo Architectury |
 | Sable Seas 0.15.0 | Rebentação guardada e repetida por 1 ou 2 quadros quando o jogo está lento |
 | Java | Limpeza de memória mais curta. O atualizador troca os argumentos de quem está com os de fábrica |
+| tpirateswg e ServerCore | Mapa que ainda não nasceu não para mais o servidor: quem chega primeiro espera um instante parado |
 | ServerCore | Alivia o servidor quando o tique passa de 35 ms e procura lugar para bicho com menos frequência |
 | Sound Physics | Metade dos raios e das rebatidas |
 
@@ -37,11 +39,13 @@ Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada.
 | Médio, praia, 2º trecho | 4,6 | 4,9 |
 | Médio, praia, 3º trecho | 13 | 30 |
 | Médio, praia, 4º trecho | 10 | 49 |
+| Servidor parado, 60 s voando sobre mapa novo | 12 vezes, pior 11,4 s | nenhuma |
 | Limpeza de memória, pior pausa do Remark | 185 a 265 ms | 7 a 21 ms |
 
 ## O que falta provar
 
 - Quadros por segundo no notebook de verdade. Aqui não há placa Intel.
+- Teleporte muito longe: em seis, ainda houve uma parada de 4,8 s.
 - Batalha, navio grande e servidor com muita gente, com esta versão.
 
 ## Código
