@@ -42,10 +42,17 @@ O resto vai para o jogo, como sempre.
 | `server.properties`, `simulation-distance` | 6 | É o que mais pesa no servidor. 5 alivia mais |
 | `server.properties`, `view-distance` | 10 | Quem joga no Batata usa 6 no próprio jogo, sem mudar isto |
 | `server.properties`, `sync-chunk-writes` | false | Gravar o mundo não para o jogo |
+| `config/servercore/config.yml` | do pacote | Quando o tique passa de 35 ms, atualiza menos pedaços do mapa e deixa nascer menos bicho, e volta sozinho. Vem do pacote: o que for mudado aqui é trocado na próxima versão |
 | `config/calmaria-server.toml` | de fábrica | Navio parado dorme e volta sozinho. Nada para mexer |
 | `config/sableseas-crew.toml`, `ship_limit` | de fábrica | Só baixe se houver navio demais: muda o jogo |
 
 `/calmaria navios` mostra quem está dormindo e `/calmaria peso` mostra quanto a física gasta. O `/spark profiler` mostra o resto.
+
+## No EnxadaHost
+
+- O servidor tira do computador do jogador a parte do mundo (cerca de 30 ms por tique no notebook medido). O desenho continua todo lá.
+- Mapa novo é o que mais pesa no servidor. Antes de abrir para todos, rode `/pirates preparar` com calma, com o servidor vazio.
+- Se `/spark tps` passar de 40 ms com gente jogando, baixe `simulation-distance` de 6 para 5 antes de mexer em outra coisa.
 
 ## Bom saber
 

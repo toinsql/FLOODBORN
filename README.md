@@ -26,6 +26,8 @@ A memória do jogo se ajusta sozinha ao computador: 3 GB num notebook de 8 GB, a
 
 Na primeira abertura o jogo olha a memória e o vídeo e escolhe um conjunto: *Batata*, *Leve*, *Médio* ou *Bonito*. O Batata é o do notebook de 8 GB sem placa de vídeo. Para trocar: *Opções*, botão *Desempenho*. Para mexer em cada coisa (nuvens, mar, velas, cordas, espuma): *Opções*, botão *Gráficos do mod*.
 
+Se mesmo assim o jogo ficar abaixo de 30 quadros, a opção *Mínimo de 30 quadros* (na parte *Desempenho*) tira por um tempo o que mais pesa: espuma, fumaça, parte das nuvens e da vista ao longe. Ela não muda as suas escolhas e devolve tudo quando sobra folga.
+
 Ajuda bastante: jogar com o carregador na tomada, fechar o navegador e ter dois pentes de memória em vez de um.
 
 **Em outro lançador**

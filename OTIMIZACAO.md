@@ -1,0 +1,50 @@
+# Otimização: mínimo de 30 quadros
+
+01/01/2027. PC do pedido: i5-1334U, Intel UHD, 8 GB, 1920x991, 3.000 MB para o jogo, sem shader.
+
+## O que pesava
+
+1. **Processador, mais que o vídeo.** O desenho do Batata já era enxuto, cerca de 110 chamadas por quadro. O notebook divide o mesmo processador entre o jogo, o servidor do mundo local, o mapa novo e o próprio Java.
+2. **Os primeiros minutos.** O Java compila o pacote enquanto a pessoa joga, e isso toma metade do processador. Encurta, mas não some.
+3. **Memória.** A limpeza parava o jogo por até 0,26 s e tomava até 31% do tempo em segundo plano.
+4. **Mar.** A rebentação (Sable Seas) era remontada em todo quadro.
+5. **Ajudas que demoravam.** As reduções automáticas contavam quadros: quanto mais lento o jogo, mais tarde elas chegavam.
+
+## O que mudou
+
+| Parte | Mudança |
+|---|---|
+| tpirateswg | Opção **Mínimo de 30 quadros**, em quatro degraus. Não grava nada e volta sozinha |
+| tpirateswg | Guarda de desempenho e resolução automática reagem por tempo |
+| tpirateswg | Médio: visão 10 para 8, simulação 6 para 5, resolução 1 para 0,85, espuma com volume 2 para 1. Só para quem não tinha mexido |
+| tpirateswg | Conserto de uma queda rara na abertura, causada pelo Architectury |
+| Sable Seas 0.15.0 | Rebentação guardada e repetida por 1 ou 2 quadros quando o jogo está lento |
+| Java | Limpeza de memória mais curta. O atualizador troca os argumentos de quem está com os de fábrica |
+| ServerCore | Alivia o servidor quando o tique passa de 35 ms e procura lugar para bicho com menos frequência |
+| Sound Physics | Metade dos raios e das rebatidas |
+
+Fighting Arts e Zenith foram medidos parados: perto de 1,5% ou menos. Não foram alterados.
+
+## Medidas
+
+Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada. **Sem desenhar na tela**: mostram só o ganho do processador e não valem como quadros do PC do pedido. Cada linha é uma rodada única.
+
+| Cena | Antes | Depois |
+|---|---|---|
+| Batata, praia, 2º trecho de 15 s | 23 | 36 |
+| Batata, praia, 3º trecho | 49 | 77 |
+| Batata, praia, 4º trecho | 76 | 114 |
+| Médio, praia, 2º trecho | 4,6 | 4,9 |
+| Médio, praia, 3º trecho | 13 | 30 |
+| Médio, praia, 4º trecho | 10 | 49 |
+| Batata, mar à noite com mapa novo, 1º trecho | 68 | 74 |
+| Limpeza de memória, pior pausa do Remark | 185 a 265 ms | 7 a 21 ms |
+
+## O que falta provar
+
+- Quadros por segundo no notebook de verdade. Aqui não há placa Intel.
+- Batalha, navio grande e servidor com muita gente, com esta versão.
+
+## Código
+
+Os JARs saíram de `codigo/tpirateswg-minimo30.patch` (sobre `e48d3c1`) e `codigo/sable-seas-0.15.0.patch` (sobre `b9d5e40`). O `tpirateswg` leva também a pasta `smp-structures`, igual à do JAR publicado.

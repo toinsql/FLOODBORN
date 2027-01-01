@@ -330,8 +330,15 @@ public final class Atualizador {
         return cfg.substring(0, m.start(1)) + want + cfg.substring(m.end(1));
     }
 
-    /** Argumentos do Java medidos em 24/12/2026 com 3.500 MB: gaveta de codigo maior e limpezas curtas. */
-    static final String JAVA = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:ReservedCodeCacheSize=512m -XX:G1HeapRegionSize=4M -XX:G1NewSizePercent=20 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=40 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=20 -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem";
+    private static final String JAVA_START = "-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:ReservedCodeCacheSize=512m -XX:G1HeapRegionSize=4M ", JAVA_END = " -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem";
+    /**
+     * Argumentos do Java medidos com 3.000 e 3.500 MB: gaveta de codigo maior e limpezas curtas. O jogo aberto ja ocupa uns 60% dessa memoria. O limite que o
+     * Java calculava sozinho ficava abaixo disso: a varredura rodava sem parar ao lado do jogo e cada volta congelava a tela de 0,1 a 0,26 s, quase tudo para
+     * descarregar classes, que um jogo aberto nao descarrega. Com a memoria cheia de verdade, a limpeza completa ainda as solta.
+     */
+    static final String JAVA = JAVA_START + "-XX:G1NewSizePercent=12 -XX:G1MaxNewSizePercent=25 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=40 -XX:G1MixedGCCountTarget=4 -XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=67 -XX:-ClassUnloadingWithConcurrentMark -XX:SweeperThreshold=100 -XX:MetaspaceSize=1g" + JAVA_END;
+    /** Os do pacote ate 01/2027: quem ainda esta com eles recebe os novos. */
+    private static final String JAVA_BEFORE = JAVA_START + "-XX:G1NewSizePercent=20 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=40 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=20" + JAVA_END;
 
     /** Com 3.000 MB o Java solta antes o que da para ler de novo. */
     static String argsFor(int want) { return want > 3000 ? JAVA : JAVA + " -XX:SoftRefLRUPolicyMSPerMB=50"; }
@@ -349,7 +356,7 @@ public final class Atualizador {
     /** Poe os argumentos uma unica vez, e so onde a pessoa nao escreveu os dela. Depois disso, tirar ou trocar no Prism vale. */
     static String armed(String cfg, String before, String args) {
         String now = value(cfg, "JvmArgs");
-        if (before.equals(args) || now.isEmpty() && !before.isEmpty() || !now.isEmpty() && !now.equals(before) && !now.equals(JAVA) || now.equals(args) && value(cfg, "OverrideJavaArgs").equals("true")) return null;
+        if (before.equals(args) || now.isEmpty() && !before.isEmpty() || !now.isEmpty() && !now.equals(before) && !now.equals(JAVA) && !now.equals(JAVA_BEFORE) || now.equals(args) && value(cfg, "OverrideJavaArgs").equals("true")) return null;
         return with(with(cfg, "OverrideJavaArgs", "true"), "JvmArgs", '"' + args + '"');
     }
 
