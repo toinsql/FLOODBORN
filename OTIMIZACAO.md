@@ -37,7 +37,6 @@ Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada.
 | Médio, praia, 2º trecho | 4,6 | 4,9 |
 | Médio, praia, 3º trecho | 13 | 30 |
 | Médio, praia, 4º trecho | 10 | 49 |
-| Batata, mar à noite com mapa novo, 1º trecho | 68 | 74 |
 | Limpeza de memória, pior pausa do Remark | 185 a 265 ms | 7 a 21 ms |
 
 ## O que falta provar
