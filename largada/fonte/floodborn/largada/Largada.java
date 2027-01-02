@@ -22,7 +22,7 @@ public final class Largada implements ITransformationService {
     private static final List<String[]> TROCAS = List.of(
         new String[]{"org/spongepowered/asm/util/Bytecode", "@BYTECODE@", "BytecodeReceita"},
         new String[]{"org/spongepowered/asm/mixin/transformer/MixinConfig", "@MIXINCONFIG@", "MixinConfigReceita"},
-        new String[]{"org/spongepowered/asm/launch/MixinLaunchPluginLegacy", "@PLUGIN@", "PluginReceita"},
+        new String[]{"cpw/mods/modlauncher/ClassTransformer", "@TRANSFORMA@", "TransformaReceita"},
         new String[]{"net/neoforged/bus/LockHelper", "@LOCKHELPER@", "LockHelperReceita"});
 
     static { if (!Boolean.getBoolean("floodborn.semLargada")) for (var t : TROCAS) troca(t[0], t[1], t[2]); }

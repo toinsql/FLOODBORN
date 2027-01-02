@@ -21,7 +21,7 @@ def main():
         else: sys.exit(f'Nao baixou {rel}: {erro}')
     def soma(qual, classe):
         with zipfile.ZipFile(libs / PRECISA[qual]) as z: return hashlib.sha256(z.read(classe)).hexdigest()
-    troca = {'@BYTECODE@': soma('mixin', 'org/spongepowered/asm/util/Bytecode.class'), '@MIXINCONFIG@': soma('mixin', 'org/spongepowered/asm/mixin/transformer/MixinConfig.class'), '@PLUGIN@': soma('mixin', 'org/spongepowered/asm/launch/MixinLaunchPluginLegacy.class'), '@LOCKHELPER@': soma('bus', 'net/neoforged/bus/LockHelper.class')}
+    troca = {'@BYTECODE@': soma('mixin', 'org/spongepowered/asm/util/Bytecode.class'), '@MIXINCONFIG@': soma('mixin', 'org/spongepowered/asm/mixin/transformer/MixinConfig.class'), '@TRANSFORMA@': soma('modlauncher', 'cpw/mods/modlauncher/ClassTransformer.class'), '@LOCKHELPER@': soma('bus', 'net/neoforged/bus/LockHelper.class')}
     with tempfile.TemporaryDirectory() as t:
         t = pathlib.Path(t); fontes = []
         for f in sorted((A / 'fonte').rglob('*.java')):
@@ -35,7 +35,7 @@ def main():
             def poe(n, b): i = zipfile.ZipInfo(n, (2027, 1, 2, 0, 0, 0)); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, b)
             poe('META-INF/MANIFEST.MF', f'Manifest-Version: 1.0\nAutomatic-Module-Name: floodborn.largada\nImplementation-Title: FLOODBORN largada\nImplementation-Version: {VERSAO}\n\n')
             poe('META-INF/services/cpw.mods.modlauncher.api.ITransformationService', 'floodborn.largada.Largada\n')
-            for c in sorted((t / 'saida').rglob('*.class')): poe(c.relative_to(t / 'saida').as_posix(), c.read_bytes())
+            for c in sorted((t / 'saida').rglob('*.class')): poe('floodborn/largada/' + c.name, c.read_bytes())
     print(alvo.name, alvo.stat().st_size)
 
 if __name__ == '__main__': main()
