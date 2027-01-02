@@ -140,6 +140,12 @@ test('versao, regras, memoria e comando do jogo', () => {
     assert.deepEqual(cp, ['b-2.jar', 'n.jar', 'neoforge-21.1.268.jar']); assert.equal(c[c.indexOf('--accessToken') + 1], '0'); assert.equal(c[c.indexOf('--gameDir') + 1], lugar.jogo); assert.ok(c.includes('-DignoreList=neoforge-21.1.268.jar') && c.includes('-Xmx3000m') && !c.some(x => x.includes('${')));
 });
 
+test('o lancador abre o jogo com os mesmos argumentos que o atualizador poe no Prism', () => {
+    const fonte = fs.readFileSync(path.join(__dirname, '../../atualizador/floodborn/Atualizador.java'), 'utf8'), [, antes, depois] = fonte.match(/JAVA_START = "([^"]*)", JAVA_END = "([^"]*)"/), meio = fonte.match(/static final String JAVA = JAVA_START \+ "([^"]*)" \+ JAVA_END/)[1];
+    const c = jogo.comando(lugar, { vanilla: { assetIndex: { id: '17' }, libraries: [], arguments: { jvm: [], game: [] } }, neoforge: { id: 'n', libraries: [], arguments: { jvm: [], game: [] } } }, { nome: 'Marujo', uuid: contas.uuidDe('Marujo') }, { memoria: 4500 });
+    assert.equal(c.filter(a => String(a).startsWith('-XX:')).join(' '), antes + meio + depois);
+});
+
 test('le um arquivo de dentro do jar', async () => {
     assert.match((await zip.ler(path.join(__dirname, '../../atualizador.jar'), 'META-INF/MANIFEST.MF')).toString(), /Main-Class: floodborn.Atualizador/);
     assert.equal(await zip.ler(path.join(__dirname, '../../atualizador.jar'), 'nada'), null);

@@ -96,7 +96,7 @@ function memoriaPara(total = Math.floor(os.totalmem() / 1048576)) {
 }
 
 // Os mesmos argumentos que o pacote usa no Prism (Atualizador.JAVA).
-const JAVA = '-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:ReservedCodeCacheSize=512m -XX:G1HeapRegionSize=4M -XX:G1NewSizePercent=20 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=40 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=20 -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem'.split(' ');
+const JAVA = '-XX:+UnlockExperimentalVMOptions -XX:+UseG1GC -XX:ReservedCodeCacheSize=512m -XX:G1HeapRegionSize=4M -XX:G1NewSizePercent=12 -XX:G1MaxNewSizePercent=25 -XX:G1ReservePercent=15 -XX:MaxGCPauseMillis=40 -XX:G1MixedGCCountTarget=4 -XX:-G1UseAdaptiveIHOP -XX:InitiatingHeapOccupancyPercent=67 -XX:-ClassUnloadingWithConcurrentMark -XX:SweeperThreshold=100 -XX:MetaspaceSize=1g -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem'.split(' ');
 
 /** Lista de argumentos do jogo, sem o programa java. `conta`: { nome, uuid, token, xuid, cliente }. */
 function comando(lugar, p, conta, { memoria = memoriaPara(), largura, altura } = {}) {
