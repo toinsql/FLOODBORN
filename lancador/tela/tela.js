@@ -107,6 +107,7 @@ addEventListener('drop', v => { v.preventDefault(); $('#pagina').classList.remov
 
 const diario = () => h('div.noticias', e.novidades.map(n => h('article.noticia', /^arte\/[\w-]+\.(jpg|png|webp)$/.test(n.imagem || '') && h('img', { src: n.imagem, alt: '' }), h('div', h('span.pequeno', String(n.data)), h('h2', String(n.titulo)), h('p', String(n.texto))))));
 
+async function baixarDesempenho() { const n = await fazer('baixarDesempenho'); if (n) avisar('Arquivo na pasta Downloads', n); }
 function ajustes() {
     const a = e.ajustes, m = e.memoria, gb = n => (n / 1024).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' GB', valor = h('b', gb(a.memoria || m.sozinha));
     const chave = (nome, k, texto) => h('div.ajuste', h('div', h('b', nome), h('p', texto)), h('button.chave', { role: 'switch', 'aria-checked': String(!!a[k]), 'aria-label': nome, onclick: () => fazer('ajustar', { [k]: !a[k] }) }));
@@ -118,6 +119,7 @@ function ajustes() {
         chave('Música', 'musica', e.instalada ? 'Toca a música do pacote com o launcher aberto.' : 'Toca a música do pacote, depois que ele estiver instalado.'),
         chave('Sair da frente quando o jogo abrir', 'sumir', 'Libera memória. O launcher volta quando o jogo fechar.'),
         h('div.ajuste', h('div', h('b', 'Pastas')), h('div.inteira.fila', pasta('Jogo', 'jogo'), pasta('Mundos', 'mundos'), pasta('Fotos', 'fotos'), pasta('Mods', 'mods'), h('button.cinza', { onclick: () => fazer('abrirRegistro') }, 'Registro do jogo'))),
+        h('div.ajuste', h('div', h('b', 'Desempenho'), h('p', 'Se o jogo ficar lento, ele anota o que está pesando. Baixe o arquivo para mandar a quem cuida do pacote.')), h('button.cinza', { onclick: baixarDesempenho }, 'Baixar arquivo')),
         h('p.pequeno', { style: 'padding-top:16px' }, 'O FLOODBORN é um projeto de fãs. Não é um produto oficial do Minecraft nem tem ligação com a Mojang ou a Microsoft. ', h('button.elo.pequeno', { onclick: () => fazer('site', 'creditos') }, 'Créditos dos mods')));
 }
 

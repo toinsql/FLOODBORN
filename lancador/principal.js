@@ -3,7 +3,7 @@ const { app, BrowserWindow, ipcMain, net, protocol, safeStorage, shell, nativeIm
 const path = require('node:path'), fsp = require('node:fs/promises'), os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const rede = require('./nucleo/rede'), { nossa, prism } = require('./nucleo/lugares'), jogo = require('./nucleo/jogo'), pacote = require('./nucleo/pacote');
-const contasM = require('./nucleo/contas'), pelesM = require('./nucleo/peles'), mudanca = require('./nucleo/mudanca');
+const contasM = require('./nucleo/contas'), pelesM = require('./nucleo/peles'), mudanca = require('./nucleo/mudanca'), desempenho = require('./nucleo/desempenho');
 
 // Os dados do proprio Electron ficam junto do resto, numa pasta so.
 const lugar = nossa();
@@ -175,6 +175,7 @@ const pedidos = {
     },
     async abrirPasta(qual) { const d = { jogo: lugar.jogo, mundos: path.join(lugar.jogo, 'saves'), fotos: path.join(lugar.jogo, 'screenshots'), mods: path.join(lugar.jogo, 'mods') }[qual]; if (d) { await fsp.mkdir(d, { recursive: true }); await shell.openPath(d); } },
     abrirRegistro: async () => { await shell.openPath(path.join(lugar.raiz, 'jogo.log')); },
+    async baixarDesempenho() { const f = await desempenho.baixar(lugar, app.getPath('downloads')); shell.showItemInFolder(f); return path.basename(f); },
     limparErro: async () => muda({ erro: null }),
     site: async qual => { const u = { github: 'https://github.com/toinsql/FLOODBORN', creditos: 'https://github.com/toinsql/FLOODBORN/blob/main/CREDITOS.md', comprar: 'https://www.minecraft.net/store/minecraft-java-bedrock-edition-pc' }[qual]; if (u) await shell.openExternal(u); },
     reiniciar: async () => { if (e.atualizacao && e.jogo === 'parado') require('electron-updater').autoUpdater.quitAndInstall(true, true); },

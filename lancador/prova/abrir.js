@@ -35,6 +35,10 @@ const programa = path.join(saida, win ? 'win-unpacked/FLOODBORN.exe' : 'linux-un
     if (!fs.readFileSync(path.join(config, 'pele.png')).equals(fs.readFileSync(path.join(__dirname, '../tela/arte/peles/corsaria-fina.png'))) ||
         !fs.existsSync(path.join(config, 'pele_fina.txt'))) throw new Error('Nao vestiu a Corsaria.');
     await new Promise(r => setTimeout(r, 2500));
+    // Sem relatorio de desempenho, o botao explica; ele nunca fica mudo.
+    const semRelatorio = await olha(`(async () => { const W = t => new Promise(r => setTimeout(r, t)), acha = (q, t) => [...document.querySelectorAll(q)].find(b => (b.ariaLabel || b.textContent) === t);
+        acha('button', 'Ajustes').click(); await W(300); acha('.ajuste button', 'Baixar arquivo').click(); await W(700); const a = document.querySelector('.aviso')?.textContent || ''; document.querySelector('#lado .item').click(); return a; })()`);
+    if (!/Ainda não há relatório/.test(semRelatorio)) throw new Error('O botao de desempenho nao respondeu: ' + semRelatorio);
     fs.writeFileSync(path.join(saida, 'tela.png'), Buffer.from((await pede('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
     if (!fs.existsSync(path.join(path.dirname(programa), 'resources/atualizador.jar'))) throw new Error('Faltou o atualizador.jar.');
     console.log('O launcher montado abre e responde.'); p.kill(); process.exit(0);

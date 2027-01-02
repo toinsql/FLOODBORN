@@ -150,3 +150,10 @@ test('le um arquivo de dentro do jar', async () => {
     assert.match((await zip.ler(path.join(__dirname, '../../atualizador.jar'), 'META-INF/MANIFEST.MF')).toString(), /Main-Class: floodborn.Atualizador/);
     assert.equal(await zip.ler(path.join(__dirname, '../../atualizador.jar'), 'nada'), null);
 });
+
+test('o relatorio de desempenho vai para Downloads com a data no nome', async () => {
+    const { baixar } = require('../nucleo/desempenho'), d = path.join(pasta, 'Downloads');
+    await assert.rejects(baixar(lugar, d), /Ainda não há relatório/);
+    const f = path.join(lugar.jogo, 'floodborn/desempenho.txt'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, 'quadros'); fs.utimesSync(f, new Date(2027, 0, 2, 9, 5), new Date(2027, 0, 2, 9, 5));
+    const p = await baixar(lugar, d); assert.equal(path.basename(p), 'FLOODBORN-desempenho-2027-01-02-09h05.txt'); assert.equal(fs.readFileSync(p, 'utf8'), 'quadros'); assert.ok(fs.existsSync(f));
+});
