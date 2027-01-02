@@ -1,64 +1,5 @@
-From f92cdb5b39af7ed0275c84a1128f4ae338db2c12 Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 1 Jan 2027 20:41:46 +0000
-Subject: [PATCH] Sable Seas 0.15.0: malha da rebentacao repetida em quadro
- lento e alivio temporario do desenho
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01NnsWf41ixUQeZTemL6qvBi
----
- PROGRESS.md                                   |   6 +
- PROGRESSO_DOS_CHATS.md                        |   1 +
- docs/DESEMPENHO.md                            |   4 +
- gradle.properties                             |   2 +-
- .../toin/piratesableseas/client/Quality.java  |  26 ++++-
- .../piratesableseas/client/SurfRenderer.java  | 106 ++++++++++++++++--
- .../resources/META-INF/accesstransformer.cfg  |   1 +
- 7 files changed, 131 insertions(+), 15 deletions(-)
- create mode 100644 src/main/resources/META-INF/accesstransformer.cfg
-
-diff --git a/PROGRESS.md b/PROGRESS.md
-index 683d632..d14df06 100644
---- a/PROGRESS.md
-+++ b/PROGRESS.md
-@@ -1,5 +1,11 @@
- # Sable Seas - Progress
- 
-+## 01/01/2027 — Rebentação repetida e alívio na 0.15.0
-+
-+- A rebentação era remontada no processador em todo quadro. Agora a malha fica num VertexBuffer e é repetida por 1 ou 2 quadros quando o quadro custa mais de 17,6 ms. Câmera que gira ou anda muito refaz na hora. Com shader, tudo como antes.
-+- `Quality.relief(int)` baixa o desenho por um tempo, de 0 a 3, sem gravar nada. `Quality.chosen()` diz o que a pessoa escolheu. Nenhum dos dois muda altura do mar nem física.
-+- `accesstransformer.cfg` novo, só para ler os buffers abertos da rebentação.
-+
- ## 25/12/2026 — Cliente e servidor mais leves na 0.14.0
- 
- Em `leve`, a partir da 0.13.0 (`345ae410`). [Guia de desempenho](docs/DESEMPENHO.md) e [notas](docs/notes/LEVE.md).
-diff --git a/PROGRESSO_DOS_CHATS.md b/PROGRESSO_DOS_CHATS.md
-index 5c088f2..1699ce6 100644
---- a/PROGRESSO_DOS_CHATS.md
-+++ b/PROGRESSO_DOS_CHATS.md
-@@ -8,6 +8,7 @@ Este índice reúne os chats ativos e arquivados do Codex local. Os títulos abr
- 
- | Chat | Trabalho realizado | Verificação ou pendência |
- | --- | --- | --- |
-+| Mar e rebentação mais leves pra vídeo integrado, feito no Claude Code | 01/01/2027, a partir da 0.14.0. **0.15.0**: a malha da rebentação fica guardada na placa e é repetida por 1 ou 2 quadros quando o quadro passa de 17,6 ms (nunca com shader), e `Quality.relief(0 a 3)` deixa outro mod pedir menos desenho por um tempo sem mexer nas opções de quem joga. [Guia](docs/DESEMPENHO.md). | 656 testes, 3 ignorados; o de foto com acento no nome só passa com o sistema em UTF-8. Conferido em foto no pacote inteiro, desenhado pelo processador. Falta placa de vídeo de verdade. |
- | Sable Seas leve pra notebook fraco e servidor cheio, feito no Claude Duet | 25/12/2026 em `leve`, a partir da 0.13.0 (`345ae410`). **0.14.0**: perfis de desempenho com escolha automática, desenho do mar, dos cabos e do casco com menos conta, navio e tripulação longe calculados por alto no servidor, e conserto do navio que descia com a própria âncora. [Guia](docs/DESEMPENHO.md) e [notas](docs/notes/LEVE.md). | Medido na bancada de `tools/leve`, antes e depois na mesma máquina, sozinho e com o Calmaria 1.0.0. Falta placa de vídeo de verdade, servidor dedicado e o modpack do jogador. |
- | Mais tipos de navio com NPC, feito no Claude Duet | 24/12/2026 em `frota-npc`, a partir de `navios-tripulados` (`5b5957aa`). **0.11.0-frota** com 14 navios pequenos, hábitos por arquivo ou código, ladrões com sistema de roubo trocável, guarda-costeira, correio e escolta. **0.12.0-frota**, com o merge de `manobras-e-velas` (`2af41d9`): mais dez navios com as velas e as peças novas, tripulação que usa tudo a bordo e modo combate na briga com NPC. [Guia](docs/FROTA_NPC.md) e [notas pra juntar](docs/notes/FROTA.md). | Compilado e testado na CI, em servidor e em cliente, com os testes de navio, de mar e de rede. Falta o modpack, servidor dedicado e equilíbrio. Juntar em `navios-tripulados` fica para a última tarefa. |
- | Controle dos navios e velas, feito no Claude Duet | 24/12/2026 em `manobras-e-velas`, a partir de `navios-tripulados` (`5b5957a`). **0.11.0-manobras**: altura do navio de jogador, postos com câmera para o aparelho inteiro, ré com pano por davante, nove velas de lado, cutelos, remos longos, 15 blocos de proa e de convés, estante na aba do Aeronautics, 21 aulas do Ponder refeitas e comandos por código para a tripulação NPC. [Guia](docs/MANOBRAS_E_VELAS.md) e [notas técnicas](docs/notes/MANOBRAS.md). | Ensaios de calado, ré, velas, remos, postos e navios prontos em servidor, galerias em cliente e os testes de mar, navios e casco que já existiam. Falta o modpack, placa de vídeo de verdade, servidor dedicado e equilíbrio. Juntar em `navios-tripulados` fica para a última tarefa. |
-diff --git a/docs/DESEMPENHO.md b/docs/DESEMPENHO.md
-index 6ee8ab1..5e7c571 100644
---- a/docs/DESEMPENHO.md
-+++ b/docs/DESEMPENHO.md
-@@ -72,3 +72,7 @@ Pra 8 pessoas espalhadas, o que mais mexe no tique é o próprio Minecraft com o
- - `view-distance=8` a `10`.
- 
- Quantos navios de NPC existem ao mesmo tempo fica em `config/sableseas-crew.toml`: `ship_limit` (8) e `spawn_chance` (0.2 por jogador, por minuto). Cada navio a mais custa principalmente no motor do Sable.
-+
-+## Alívio pedido por outro mod (0.15.0)
-+
-+`Quality.relief(nivel)` desenha menos por um tempo, de 0 (como a pessoa escolheu) a 3. Não grava nada e volta com `relief(0)`. No FLOODBORN, quem chama é o tpirateswg quando o jogo fica abaixo de 30 quadros. Sozinho, o Sable Seas nunca chama.
 diff --git a/gradle.properties b/gradle.properties
-index c0eba00..a501346 100644
+index c0eba00..4fd8f9e 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -6,7 +6,7 @@ neo_version=21.1.244
@@ -66,7 +7,7 @@ index c0eba00..a501346 100644
  mod_name=Toin Pirate Sable Seas
  mod_license=MIT
 -mod_version=0.14.0
-+mod_version=0.15.0
++mod_version=0.16.0
  mod_group_id=com.toin.piratesableseas
  mod_authors=Toin
  mod_description=Production-grade, zero-network-overhead ocean wave physics and rendering mod for Minecraft NeoForge 1.21.1.
@@ -126,10 +67,10 @@ index fb41792..9b81746 100644
      private static int or(ModConfigSpec.IntValue value, int otherwise) { return value.get() == OFF ? otherwise : value.get(); }
      static int cells(int n) { return n >= 24 ? 24 : n >= 16 ? 16 : n >= 12 ? 12 : 8; }
 diff --git a/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java b/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
-index e63f166..54f2011 100644
+index e63f166..f4c2792 100644
 --- a/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
 +++ b/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
-@@ -124,6 +124,63 @@ final class SurfRenderer {
+@@ -124,6 +124,66 @@ final class SurfRenderer {
          }
      }
  
@@ -175,14 +116,17 @@ index e63f166..54f2011 100644
 +        float ms = (now - lastFrame) / 1e6f;
 +        lastFrame = now;
 +        if (ms > 0 && ms < 400) mean += (ms - mean) * Math.min(0.4f, ms / 500);
-+        tired = mean > (tired ? TIRED - 1.5f : TIRED);
++        tired = SurfConfig.plain() || mean > (tired ? TIRED - 1.5f : TIRED);
 +    }
 +
 +    private static boolean serves(net.minecraft.client.Camera camera) {
-+        if (!tired || !keeping || builtFor != level || repeats > (mean > 30 ? 1 : 0)) return false;
++        if (!tired || !keeping || builtFor != level) return false;
++        boolean plain = SurfConfig.plain();
++        if (!plain && repeats > (mean > 30 ? 1 : 0)) return false;
++        float turn = plain ? 15 : 6.5f;
 +        double dx = camX - eyeX, dy = camY - eyeY, dz = camZ - eyeZ;
-+        return dx * dx + dy * dy + dz * dz < 2.3 && (System.nanoTime() - builtAt) / 1e6f < Math.clamp(2.3f * mean, 60, 200)
-+                && Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.getYRot() - yaw)) < 6.5f && Math.abs(camera.getXRot() - pitch) < 6.5f;
++        return dx * dx + dy * dy + dz * dz < 2.3 && (System.nanoTime() - builtAt) / 1e6f < (plain ? 125 : Math.clamp(2.3f * mean, 60, 200))
++                && Math.abs(net.minecraft.util.Mth.wrapDegrees(camera.getYRot() - yaw)) < turn && Math.abs(camera.getXRot() - pitch) < turn;
 +    }
 +
 +    private static void empty() {
@@ -193,7 +137,7 @@ index e63f166..54f2011 100644
      static void render(RenderLevelStageEvent event) {
          if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
              flushSkin();
-@@ -150,29 +207,55 @@ final class SurfRenderer {
+@@ -150,29 +210,58 @@ final class SurfRenderer {
          }
          if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || IrisCompat.isShadowPass()) return;
          late = false;
@@ -253,11 +197,14 @@ index e63f166..54f2011 100644
 +        pitch = camera.getXRot();
 +        // A mesh that will serve the next frames too needs a margin, or the edge of the picture opens as the eye turns.
 +        clip.set(projection).mul(view);
-+        frustum.set(keeping ? clip.scaleLocal(0.74f, 0.74f, 1) : clip);
++        boolean simple = SurfConfig.plain();
++        float margin = simple ? 0.55f : 0.74f;
++        frustum.set(keeping ? clip.scaleLocal(margin, margin, 1) : clip);
++        MESHER.coarse = simple ? 2 : 0;
          MESHER.build(SurfWorld.FIELD, TRAIN, camX, camY, camZ, SurfConfig.distance(), sea, SEA, HIDDEN);
  
          var hulls = HullInteriorQuery.renderHulls(level, partial);
-@@ -194,7 +277,8 @@ final class SurfRenderer {
+@@ -194,7 +283,8 @@ final class SurfRenderer {
              } else {
                  skin(buffers().getBuffer(OceanWaterRenderType.get()), pose, hulls, -1);
                  long filled = System.nanoTime();
@@ -267,7 +214,7 @@ index e63f166..54f2011 100644
                  sent = System.nanoTime() - filled;
              }
          }
-@@ -457,7 +541,9 @@ final class SurfRenderer {
+@@ -457,7 +547,9 @@ final class SurfRenderer {
          float time = (float) (TRAIN.seconds % 1000);
          foamShader.safeGetUniform("SurfTime").set(time);
          foamShader.safeGetUniform("NightGlow").set(glow);
@@ -278,6 +225,88 @@ index e63f166..54f2011 100644
          if (SurfConfig.wetGround()) shore(time);
      }
  
+diff --git a/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java b/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java
+index 615f284..baacda7 100644
+--- a/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java
++++ b/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java
+@@ -1,6 +1,7 @@
+ package com.toin.piratesableseas.navigation;
+ 
+ import com.mojang.blaze3d.vertex.*;
++import com.toin.piratesableseas.client.Quality;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.renderer.*;
+ import com.mojang.blaze3d.systems.RenderSystem;
+@@ -66,7 +67,8 @@ public final class WindTrails {
+ 
+         var vc=gusts.getBuffer(INK);
+         double cycle=ambient.advance(time,Math.clamp(speed/20,.25,.85));
+-        for(int i=0;i<9;i++) {
++        int count=Quality.now().drops()<.25?4:9;
++        for(int i=0;i<count;i++) {
+             double phase=cycle+i*.618;
+             double side=(i%2==0?1:-1)*(2+i*.95+Math.sin(i+Math.floor(phase)));
+             double y=eye.y-.9+(i*7%11)*.45;
+diff --git a/src/main/java/com/toin/piratesableseas/ocean/CoastalWaveField.java b/src/main/java/com/toin/piratesableseas/ocean/CoastalWaveField.java
+index ce9d2c9..34d9240 100644
+--- a/src/main/java/com/toin/piratesableseas/ocean/CoastalWaveField.java
++++ b/src/main/java/com/toin/piratesableseas/ocean/CoastalWaveField.java
+@@ -345,7 +345,7 @@ public final class CoastalWaveField {
+             for (ServerPlayer player : level.players()) {
+                 int pcx = player.chunkPosition().x;
+                 int pcz = player.chunkPosition().z;
+-                for (int i = 0; i < 16; i++) {
++                for (int i = 0; i < 6; i++) {
+                     int index = Math.floorMod(state.sweep++, side * side);
+                     request(state, ChunkPos.asLong(pcx + index % side - radius, pcz + index / side - radius), tick, false);
+                 }
+diff --git a/src/main/java/com/toin/piratesableseas/surf/SurfConfig.java b/src/main/java/com/toin/piratesableseas/surf/SurfConfig.java
+index 85b055d..2c75541 100644
+--- a/src/main/java/com/toin/piratesableseas/surf/SurfConfig.java
++++ b/src/main/java/com/toin/piratesableseas/surf/SurfConfig.java
+@@ -41,7 +41,9 @@ public final class SurfConfig {
+     public static int distance() {
+         return Math.min(CLIENT.isLoaded() ? distance.get() : 128, com.toin.piratesableseas.client.Quality.now().surf());
+     }
+-    public static boolean wetGround() { return !CLIENT.isLoaded() || wetGround.get(); }
++    /** The closest setting is also the plainest one: coarse waves, redrawn a few times per second, and dry sand. */
++    public static boolean plain() { return distance() <= 32; }
++    public static boolean wetGround() { return !plain() && (!CLIENT.isLoaded() || wetGround.get()); }
+     public static boolean spray() { return (!CLIENT.isLoaded() || spray.get()) && com.toin.piratesableseas.client.Quality.now().drops() > 0; }
+     public static boolean glow() { return !CLIENT.isLoaded() || glow.get(); }
+     public static double volume() { return CLIENT.isLoaded() ? volume.get() : 1; }
+diff --git a/src/main/java/com/toin/piratesableseas/surf/SurfMesher.java b/src/main/java/com/toin/piratesableseas/surf/SurfMesher.java
+index 6f1cdc9..861b200 100644
+--- a/src/main/java/com/toin/piratesableseas/surf/SurfMesher.java
++++ b/src/main/java/com/toin/piratesableseas/surf/SurfMesher.java
+@@ -76,6 +76,9 @@ public final class SurfMesher {
+         frames = slices = quads = cursor = sprays = 0;
+     }
+ 
++    /** Lowest detail near the eye too, for machines that cannot spare the rest: 0 as far as it goes, 2 the coarsest. */
++    public int coarse;
++
+     public void build(SurfField field, SurfTrain train, double camX, double camY, double camZ, double radius, double seaLevel,
+                       Sea sea, Cull cull) {
+         this.field = field;
+@@ -99,7 +102,7 @@ public final class SurfMesher {
+                 double wx = tile.x + bx * SurfTile.BIN, wz = tile.z + bz * SurfTile.BIN;
+                 double near = gap(wx, wz, SurfTile.BIN), rx = wx - camX, rz = wz - camZ;
+                 if (near > radius || cull.hidden(rx, low, rz, rx + SurfTile.BIN, high, rz + SurfTile.BIN)) continue;
+-                lather(tile, bx * SurfTile.BIN, bz * SurfTile.BIN, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2);
++                lather(tile, bx * SurfTile.BIN, bz * SurfTile.BIN, Math.max(coarse, near < FOAM_NEAR ? 0 : near < FOAM_MID ? 1 : 2));
+             }
+             stamp += 3;
+             for (int slot = 0; slot < SurfTrain.SLOTS; slot++) {
+@@ -116,7 +119,7 @@ public final class SurfMesher {
+                     double rx = wx - camX, rz = wz - camZ;
+                     if (near > radius || cull.hidden(rx - 5, low, rz - 5, rx + SurfTile.BIN + 5, high, rz + SurfTile.BIN + 5)) continue;
+                     crest(tile, slot, bx * SurfTile.BIN, bz * SurfTile.BIN,
+-                            near < CREST_NEAR ? 0 : near < CREST_MID ? 1 : 2, Math.max(iso, SHORE), iso);
++                            Math.max(Math.min(coarse, 1), near < CREST_NEAR ? 0 : near < CREST_MID ? 1 : 2), Math.max(iso, SHORE), iso);
+                 }
+                 stamp += 3;
+             }
 diff --git a/src/main/resources/META-INF/accesstransformer.cfg b/src/main/resources/META-INF/accesstransformer.cfg
 new file mode 100644
 index 0000000..9099721

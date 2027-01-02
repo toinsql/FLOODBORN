@@ -1,83 +1,338 @@
-From bc653e3ffa21f440779c2dae627ae855fd1a9f1e Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 1 Jan 2027 20:41:46 +0000
-Subject: [PATCH 1/2] Minimo de 30 quadros em video integrado, Medio mais leve
- e queda do Architectury na abertura
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01NnsWf41ixUQeZTemL6qvBi
----
- PROGRESS.md                                   |  7 ++
- docs/smp/qa/reports/OTIMIZACAO.md             | 21 +++++
- .../tpirateswg/tpirateswg/FbGraphics.java     |  5 +-
- .../toin/tpirateswg/tpirateswg/FbPace.java    | 39 ++++++---
- .../toin/tpirateswg/tpirateswg/FbProfile.java | 19 +++--
- .../toin/tpirateswg/tpirateswg/FbRelief.java  | 79 +++++++++++++++++++
- .../tpirateswg/tpirateswg/FbRemoteQa.java     |  1 +
- .../toin/tpirateswg/tpirateswg/FbScale.java   | 13 ++-
- .../com/toin/tpirateswg/tpirateswg/FbSea.java | 10 ++-
- .../toin/tpirateswg/tpirateswg/FbSeaMesh.java | 14 ++--
- .../tpirateswg/mixin/HotspotFishMixin.java    | 16 ++++
- .../tpirateswg/mixin/HotspotReachMixin.java   |  2 +-
- .../tpirateswg/mixin/LaterDripMixin.java      |  4 +-
- .../tpirateswg/mixin/ReliefReachMixin.java    | 14 ++++
- .../tpirateswg/mixin/SafeListenersMixin.java  | 30 +++++++
- src/main/resources/tpirateswg.mixins.json     |  3 +
- 16 files changed, 247 insertions(+), 30 deletions(-)
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java
-
-diff --git a/PROGRESS.md b/PROGRESS.md
-index 509a73b..5b6123b 100644
---- a/PROGRESS.md
-+++ b/PROGRESS.md
-@@ -2151,3 +2151,10 @@ O teste com a contagem renovada a cada quadro revelou que o Iris substitui getCl
- - **Conserto:** sem o atributo, o ataque conta como zero. **Regra:** `getAttributeValue` em criatura qualquer só depois de `hasAttribute`.
- - **Provado no pacote inteiro com o JAR final:** dez criaturas, golpe de verdade no porco e flecha na vaca. Servidor de pé e itens no chão.
- - **Enviado por ordem do autor:** FLOODBORN `main` `8a022e60`, junto com o Fighting Arts novo. O JAR é o de `e0cf9eaa` com só essa classe trocada e mora no ramo `qa-fighting-arts-0101` de lá, que não pode ser apagado enquanto `downloads.tsv` apontar para ele.
-+
-+**01/01/2027 · Mínimo de 30 quadros em vídeo integrado.**
-+- **Pedido do autor:** pelo menos 30 quadros no Médio, ou no Baixo, num i5-1334U com Intel UHD, 1920x991 e 3.000 MB para o jogo.
-+- **Causa:** naquele PC a soma do processador pesa mais que o vídeo. Nos primeiros minutos o compilador do Java e a limpeza de memória disputam o mesmo processador com o jogo e com o servidor do mundo local.
-+- **Feito:** `FbRelief` (opção Mínimo de 30 quadros, quatro degraus, nada gravado), `FbPace` e `FbScale` por tempo e não por número de quadros, `FbSeaMesh` com mais folga em quadro lento, Médio com visão 8, simulação 5 e resolução 0,85, uma sombra de peixe por cardume e menos gotas no nível mais alto.
-+- **Queda consertada:** mod que cadastra evento do Architectury noutra linha durante a abertura fechava o jogo no menu com `ConcurrentModificationException`. Visto uma vez na bancada, com o JAR antigo desta rodada; a causa foi lida no código dele. `SafeListenersMixin` troca a lista em vez de mudá-la.
-+- **Medidas e limites:** [OTIMIZACAO.md](docs/smp/qa/reports/OTIMIZACAO.md#quarta-rodada-mínimo-de-30-quadros-01012027-nuvem). **NÃO medido:** placa de vídeo real.
-diff --git a/docs/smp/qa/reports/OTIMIZACAO.md b/docs/smp/qa/reports/OTIMIZACAO.md
-index dc41fb0..e1f7d17 100644
---- a/docs/smp/qa/reports/OTIMIZACAO.md
-+++ b/docs/smp/qa/reports/OTIMIZACAO.md
-@@ -212,6 +212,27 @@ Servidor de 3.072 MB montado do canal de teste, vazio por mais de um minuto, jog
- 2. Primeiros dois minutos e as limpezas do Java de 20 a 50 ms, que formam boa parte do 1 % pior.
- 3. Vários jogadores juntos com o Calmaria.
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java
+index 9509a3a..8a8c58e 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java
+@@ -54,7 +54,7 @@ public final class FbClouds {
+         return dark == null ? 1 : 1 - dark.getBlendFactor(p, 1);
+     }
+     /** Deriva das frentes de SmpClimate.front, para nuvem e chuva andarem juntas. */
+-    private static final double DX = 1500 / 26000., DZ = -1500 / 61000.;
++    static final double DX = 1500 / 26000., DZ = -1500 / 61000.;
+     private static final int[] SPLIT = {0, 440, 1150}, LIFE = {160, 420, 900};
  
-+## Quarta rodada: mínimo de 30 quadros (01/01/2027, nuvem)
-+
-+Pacote inteiro, mundo novo, 3.000 MB, 1920x991, jogo antigo e novo ao mesmo tempo, cada um preso a 2 núcleos. **Os comandos de vídeo são descartados**, então os números são só do processador e só servem para comparar antes com depois. Cada linha é uma rodada única.
-+
-+| Cena | Antes | Depois |
-+|---|---|---|
-+| Batata, praia, 2º trecho de 15 s após entrar | 22,8 | 36,3 |
-+| Batata, praia, 3º trecho | 48,8 | 76,7 |
-+| Batata, praia, 4º trecho | 75,6 | 113,9 |
-+| Médio, praia, 2º trecho | 4,6 | 4,9 |
-+| Médio, praia, 3º trecho | 12,6 | 30,5 |
-+| Médio, praia, 4º trecho | 10,1 | 49,4 |
-+| Médio, limite em 60 | 26,8 | 48,3 |
-+| Batata, mar à noite com mapa novo, versão final, 1º trecho | 68,1 | 74,2 |
-+
-+- O primeiro minuto depois de entrar quase não muda (2 a 5 quadros com 2 núcleos): é o Java compilando o pacote.
-+- Pausa de limpeza de memória: a mais longa, no Remark, foi de 185 a 265 ms para 7 a 21 ms. Varredura em segundo plano de 31% para 16% do tempo.
-+- Argumentos recusados: início da varredura em 72% sem teto para a parte nova deu uma limpeza completa de 2 s; sem `MetaspaceSize`, sete limpezas completas na abertura. Os finais não deram nenhuma nas duas rodadas.
-+- Com desenho feito pelo processador, no Médio: as imagens de antes e de cada redução foram comparadas em foto e a praia ficou igual, com menos nuvem no degrau mais alto.
-+- **Sem prova:** quadros por segundo no PC do pedido. Não há placa Intel na bancada.
-+
- ## O que pesava e o que mudou
+     private static ShaderInstance shader;
+@@ -102,7 +102,7 @@ public final class FbClouds {
+         };
+     }
  
- | Peso achado | O que foi feito | Antes | Depois |
+-    private static double noise(byte[] p, double x, double y, double z) {
++    static double noise(byte[] p, double x, double y, double z) {
+         int xi = Mth.floor(x), yi = Mth.floor(y), zi = Mth.floor(z);
+         x -= xi; y -= yi; z -= zi;
+         xi &= 255; yi &= 255; zi &= 255;
+@@ -112,6 +112,12 @@ public final class FbClouds {
+                 Mth.lerp(v, Mth.lerp(u, grad(p[aa + 1 & 255], x, y, z - 1), grad(p[ba + 1 & 255], x - 1, y, z - 1)), Mth.lerp(u, grad(p[ab + 1 & 255], x, y - 1, z - 1), grad(p[bb + 1 & 255], x - 1, y - 1, z - 1))));
+     }
+ 
++    /** Quanto de nuvem ha nesta coluna; acima de zero, tem. */
++    static double body(byte[] p, double x, double z, double morph, float humid, float rain) {
++        double c = .5 + .62 * noise(p, x / 430, morph * .22, z / 430) + .34 * noise(p, x / 170 + 40, morph * .5, z / 170) + .14 * noise(p, x / 66, morph, z / 66 + 90);
++        return (c - Mth.lerp(rain, Mth.lerp(humid, .64, .44), .08)) / .30;
++    }
++
+     /** Monta um pedaco. Roda fora da thread do jogo e so le dados imutaveis. */
+     private static Work build(Node node, int epoch, long now, byte[] p, boolean storms) {
+         long began = System.nanoTime();
+@@ -143,8 +149,7 @@ public final class FbClouds {
+             gloom[i + k * side] = Math.min(1, rain * .55f + storm * .45f);
+             if (storms && rain < .03f) continue;
+             double x = ox + (i - .5) * voxel, z = oz + (k - .5) * voxel;
+-            double c = .5 + .62 * noise(p, x / 430, morph * .22, z / 430) + .34 * noise(p, x / 170 + 40, morph * .5, z / 170) + .14 * noise(p, x / 66, morph, z / 66 + 90);
+-            double edge = Mth.lerp(rain, Mth.lerp(humid, .64, .44), .08), body = (c - edge) / .30;
++            double body = body(p, x, z, morph, humid, rain);
+             if (body < -.12) continue;
+             double lift = Math.min(1.25, Math.max(0, body));
+             double tower = Mth.clamp(.5 + 1.1 * noise(p, x / 210 + 7, morph * .3, z / 210 - 31), 0, 1);
+@@ -244,15 +249,14 @@ public final class FbClouds {
+     static float inside(double wx, double wy, double wz, long now) {
+         boolean deep = wx > 47000;
+         double at = wy - base(wx);
+-        if (at < -12 || at > TALL || wx < -47000 || seed == Long.MIN_VALUE || SmpClimate.CLIENT.rules == null) return 0;
++        if (flat() || at < -12 || at > TALL || wx < -47000 || seed == Long.MIN_VALUE || SmpClimate.CLIENT.rules == null) return 0;
+         var p = table;
+         var clima = SmpClimate.CLIENT;
+         float rain = clima.rain(wx, wz, now), humid = storms ? rain * .6f : clima.humid(wx, wz, now), storm = rain > .02f ? clima.thunder(wx, wz, now) : 0;
+         if (storms && rain < .03f) return 0;
+         if (deep) { humid = .9f; rain = Math.min(.35f, rain); storm = 0; }
+         double x = wx - now * DX, z = wz - now * DZ, morph = now / 2600.;
+-        double c = .5 + .62 * noise(p, x / 430, morph * .22, z / 430) + .34 * noise(p, x / 170 + 40, morph * .5, z / 170) + .14 * noise(p, x / 66, morph, z / 66 + 90);
+-        double body = (c - Mth.lerp(rain, Mth.lerp(humid, .64, .44), .08)) / .30;
++        double body = body(p, x, z, morph, humid, rain);
+         if (body < -.12) return 0;
+         double lift = Math.min(1.25, Math.max(0, body)), tower = Mth.clamp(.5 + 1.1 * noise(p, x / 210 + 7, morph * .3, z / 210 - 31), 0, 1);
+         double high = lift * (34 + 62 * humid + 22 * rain) * (.55 + .95 * tower) + storm * lift * (30 + 190 * tower * tower);
+@@ -269,6 +273,7 @@ public final class FbClouds {
+ 
+     static void clear() {
+         epoch++;
++        FbFlatClouds.clear();
+         NODES.values().forEach(Node::close);
+         NODES.clear();
+         for (Work w; (w = DONE.poll()) != null; ) drop(w);
+@@ -305,6 +310,9 @@ public final class FbClouds {
+ 
+     // ---- Desenho ------------------------------------------------------------------------------------------------------------
+ 
++    /** So a folha de quadrados, como as nuvens do jogo. Com pacote de shader quem manda e a opcao dele. */
++    static boolean flat() { return FbGraphics.get(FbGraphics.Opt.VOLUME) == 0 && !SmpLodClient.shaderpack(); }
++
+     private static final List<Node> SHOW = new ArrayList<>();
+     private static Node wanted;
+     private static double want;
+@@ -328,7 +336,7 @@ public final class FbClouds {
+     private static void walk(Node n, double x, double z, long now, Frustum view, double reach) {
+         double d = far(n, x, z);
+         if (d > reach) return;
+-        if (n.level > 0 && d < SPLIT[n.level] * FbGraphics.of(FbGraphics.Opt.VOLUME, .5f, 1)) {
++        if (n.level > 0 && d < SPLIT[n.level] * FbGraphics.of(FbGraphics.Opt.VOLUME, .5f, .5f, 1)) {
+             boolean all = true;
+             var sub = new Node[4];
+             for (int i = 0; i < 4; i++) { sub[i] = node(n.level - 1, n.x * 2 + (i & 1), n.z * 2 + (i >> 1)); all &= sub[i].ready; }
+@@ -369,6 +377,9 @@ public final class FbClouds {
+             System.arraycopy(order, 0, order, 256, 256);
+             table = order;
+         }
++        boolean flat = !only && flat();
++        float seen = alpha;
++        if (flat && !NODES.isEmpty() && BUSY.get() == 0) { NODES.values().forEach(Node::close); NODES.clear(); }
+         for (int n = 0; n < 3; n++) {
+             var w = DONE.poll();
+             if (w == null) break;
+@@ -388,6 +399,11 @@ public final class FbClouds {
+         final int BASE = base(cx);
+         ground = BASE;
+         double time = now + partial, x = cx - time * DX, z = cz - time * DZ, reach = (fancy ? REACH : 2200) * FbGraphics.of(FbGraphics.Opt.NUVENS, 0, .35f, .65f, 1);
++        if (flat) {
++            drawn = 0;
++            FbFlatClouds.draw(view, projection, x, BASE - cy, z, now, table, () -> light(FbFlatClouds.shader, level, view, projection, partial, seen, FbFlatClouds.reach()));
++            return;
++        }
+         // O jogo corta a vista em quatro vezes a distancia de blocos; as nuvens vao muito alem.
+         float f0 = .05f, f1 = 7000;
+         var frustum = new Frustum(view, new Matrix4f(projection).m22(-(f1 + f0) / (f1 - f0)).m32(-2 * f1 * f0 / (f1 - f0)));
+@@ -420,25 +436,13 @@ public final class FbClouds {
+         SHOW.sort((a, b) -> Double.compare(far(a, x, z), far(b, x, z)));
+         drawn = SHOW.size();
+ 
+-        float a = -projection.m22(), b = -projection.m32(), near = mc.options.getEffectiveRenderDistance() * 16;
+-        float angle = level.getTimeOfDay(partial), sun = level.getSunAngle(partial), day = Mth.clamp(Mth.cos(angle * Mth.TWO_PI) * 2 + .5f, 0, 1);
+-        float wet = SmpClimateClient.rain;
+-        var base = SmpClimateClient.sky(new Vec3(day * .9 + .10, day * .9 + .11, day * .84 + .17), true).scale(1 - .16 * wet);
+-        float[] dawn = level.effects().getSunriseColor(angle, partial);
+-        float glow = dawn == null ? 0 : dawn[3] * (1 - .8f * wet) * (1 - SmpClimateClient.eclipse);
+-        var fog = RenderSystem.getShaderFogColor();
+         RenderSystem.enableBlend();
+         RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
+         RenderSystem.enableDepthTest();
+         RenderSystem.depthFunc(GL11.GL_LEQUAL);
+         RenderSystem.enableCull();
+         RenderSystem.setShader(() -> shader);
+-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, projection, mc.getWindow());
+-        shader.safeGetUniform("Slab").set(a, b, Math.max(b * .3f, b - (a - 1) * near * 1.1f));
+-        shader.safeGetUniform("Day").set((float) base.x, (float) base.y, (float) base.z, alpha);
+-        shader.safeGetUniform("Dawn").set(dawn == null ? 0 : dawn[0], dawn == null ? 0 : dawn[1], dawn == null ? 0 : dawn[2], glow);
+-        shader.safeGetUniform("Sun").set(-Mth.sin(sun), Mth.cos(sun), 0f);
+-        shader.safeGetUniform("Haze").set(fog[0], fog[1], fog[2], (float) reach);
++        light(shader, level, view, projection, partial, alpha, (float) reach);
+         shader.safeGetUniform("Flash").set((float) (flashAt.x - cx), (float) (flashAt.y - cy), (float) (flashAt.z - cz), Mth.lerp(partial, flashBefore, flash));
+         shader.apply();
+         var offset = shader.getUniform("Offset");
+@@ -448,7 +452,7 @@ public final class FbClouds {
+         for (var n : SHOW) if (n.solid != null && (alpha < .99f || far(n, x, z) < 24 && cy > BASE - 24 || far(n, x, z) + n.size() * 1.42 > reach * .6)) one(n, n.solid, offset, x, cy, z);
+         RenderSystem.colorMask(true, true, true, true);
+         for (var n : SHOW) if (n.solid != null) one(n, n.solid, offset, x, cy, z);
+-        if (fancy && (only || FbGraphics.get(FbGraphics.Opt.VOLUME) > 1)) {
++        if (fancy && (only || FbGraphics.get(FbGraphics.Opt.VOLUME) > 2)) {
+             RenderSystem.depthMask(false);
+             for (int i = SHOW.size() - 1; i >= 0; i--) if (SHOW.get(i).soft != null) one(SHOW.get(i), SHOW.get(i).soft, offset, x, cy, z);
+             RenderSystem.depthMask(true);
+@@ -459,6 +463,24 @@ public final class FbClouds {
+         RenderSystem.disableBlend();
+     }
+ 
++    /** Cor da hora, do clima e do horizonte, e a emenda da profundidade com a vista ao longe. */
++    private static void light(ShaderInstance shader, ClientLevel level, Matrix4f view, Matrix4f projection, float partial, float alpha, float reach) {
++        var mc = Minecraft.getInstance();
++        float a = -projection.m22(), b = -projection.m32(), near = mc.options.getEffectiveRenderDistance() * 16;
++        float angle = level.getTimeOfDay(partial), sun = level.getSunAngle(partial), day = Mth.clamp(Mth.cos(angle * Mth.TWO_PI) * 2 + .5f, 0, 1);
++        float wet = SmpClimateClient.rain;
++        var base = SmpClimateClient.sky(new Vec3(day * .9 + .10, day * .9 + .11, day * .84 + .17), true).scale(1 - .16 * wet);
++        float[] dawn = level.effects().getSunriseColor(angle, partial);
++        float glow = dawn == null ? 0 : dawn[3] * (1 - .8f * wet) * (1 - SmpClimateClient.eclipse);
++        var fog = RenderSystem.getShaderFogColor();
++        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, view, projection, mc.getWindow());
++        shader.safeGetUniform("Slab").set(a, b, Math.max(b * .3f, b - (a - 1) * near * 1.1f));
++        shader.safeGetUniform("Day").set((float) base.x, (float) base.y, (float) base.z, alpha);
++        shader.safeGetUniform("Dawn").set(dawn == null ? 0 : dawn[0], dawn == null ? 0 : dawn[1], dawn == null ? 0 : dawn[2], glow);
++        shader.safeGetUniform("Sun").set(-Mth.sin(sun), Mth.cos(sun), 0f);
++        shader.safeGetUniform("Haze").set(fog[0], fog[1], fog[2], reach);
++    }
++
+     private static int ground = BASE;
+ 
+     private static void one(Node n, VertexBuffer mesh, com.mojang.blaze3d.shaders.Uniform offset, double x, double y, double z) {
+@@ -486,6 +508,7 @@ public final class FbClouds {
+     static final class Setup {
+         @SubscribeEvent static void shaders(RegisterShadersEvent e) throws java.io.IOException {
+             e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(tpirateswg.MODID, "nuvem"), DefaultVertexFormat.POSITION_COLOR_NORMAL), s -> shader = s);
++            e.registerShader(new ShaderInstance(e.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(tpirateswg.MODID, "nuvemplana"), DefaultVertexFormat.POSITION_COLOR), s -> FbFlatClouds.shader = s);
+         }
+     }
+ }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbFlatClouds.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbFlatClouds.java
+new file mode 100644
+index 0000000..0c38061
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbFlatClouds.java
+@@ -0,0 +1,146 @@
++package com.com.toin.tpirateswg.tpirateswg;
++
++import com.mojang.blaze3d.platform.GlStateManager;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.BufferBuilder;
++import com.mojang.blaze3d.vertex.ByteBufferBuilder;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.MeshData;
++import com.mojang.blaze3d.vertex.VertexBuffer;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import java.util.concurrent.ExecutorService;
++import java.util.concurrent.Executors;
++import java.util.concurrent.atomic.AtomicReference;
++import net.minecraft.client.renderer.ShaderInstance;
++import net.minecraft.util.Mth;
++import org.joml.Matrix4f;
++import org.lwjgl.opengl.GL11;
++
++/**
++ * Nuvens como as do jogo: uma folha so de quadrados lisos no ceu. Ficam no mesmo lugar das nuvens de volume, onde o clima manda, e escurecem onde chove.
++ * A folha inteira e uma malha e um desenho; so e refeita, fora da thread do jogo, quando a camera anda ou o clima muda.
++ */
++final class FbFlatClouds {
++    /** Lado de um quadrado, o mesmo do jogo, e quantos ha em cada lado da folha. */
++    static final int CELL = 12, N = 128;
++    /** Quadrado maior que isto faria o sumico da beirada sair em riscos, porque a cor e dada nos cantos. */
++    private static final int LIFE = 400, MOST = 6;
++    static ShaderInstance shader;
++    private static ExecutorService worker;
++    private static ByteBufferBuilder memory;
++    private static VertexBuffer mesh;
++    private static final AtomicReference<Made> DONE = new AtomicReference<>();
++    private static volatile boolean busy;
++    private static boolean empty;
++    private static int epoch, atX, atZ;
++    private static long built = Long.MIN_VALUE;
++    static int quads;
++
++    private FbFlatClouds() {}
++
++    private record Made(MeshData mesh, int epoch, int x, int z, long time, int quads) {}
++
++    static float reach() { return CELL * N / 2f * .94f; }
++
++    static void clear() {
++        epoch++;
++        built = Long.MIN_VALUE;
++        if (mesh != null) mesh.close();
++        mesh = null;
++        empty = true;
++    }
++
++    /** Quadrados {x0, z0, x1, z1, tom} que cobrem a folha; vizinhos do mesmo tom viram um so. O tom vai de 1 (limpo) a 16 (temporal). */
++    static java.util.List<int[]> sheet(byte[] tone, int n) {
++        var out = new java.util.ArrayList<int[]>();
++        for (int z = 0; z < n; z++) for (int x = 0; x < n; x++) {
++            int t = tone[x + z * n];
++            if (t == 0) continue;
++            int w = 1, h = 1;
++            while (w < MOST && x + w < n && tone[x + w + z * n] == t) w++;
++            grow: for (; h < MOST && z + h < n; h++) for (int i = 0; i < w; i++) if (tone[x + i + (z + h) * n] != t) break grow;
++            for (int k = 0; k < h; k++) java.util.Arrays.fill(tone, x + (z + k) * n, x + w + (z + k) * n, (byte) 0);
++            out.add(new int[]{x, z, x + w, z + h, t});
++        }
++        return out;
++    }
++
++    /** Flocos soltos no tempo bom, mais deles no ar umido e ceu fechado onde chove. */
++    static boolean cloud(byte[] p, double x, double z, double morph, float humid, float rain) {
++        double c = .5 + .30 * FbClouds.noise(p, x / 330, morph * .15, z / 330) + .42 * FbClouds.noise(p, x / 120 + 40, morph * .3, z / 120) + .34 * FbClouds.noise(p, x / 44, morph * .5, z / 44 + 90);
++        return c > Mth.lerp(rain, Mth.lerp(humid, .70, .55), .10);
++    }
++
++    private static Made build(int epoch, int cx, int cz, long now, byte[] table) {
++        var tone = new byte[N * N];
++        int grid = N / 4 + 1;
++        float[] humid = new float[grid * grid], rain = new float[grid * grid], storm = new float[grid * grid];
++        var clima = SmpClimate.CLIENT;
++        double ox = (cx - N / 2) * (double) CELL, oz = (cz - N / 2) * (double) CELL, sx = ox + now * FbClouds.DX, sz = oz + now * FbClouds.DZ;
++        // O clima muda devagar: uma amostra a cada quatro quadrados basta.
++        for (int i = 0; i < grid; i++) for (int k = 0; k < grid; k++) {
++            double x = sx + i * 4 * CELL, z = sz + k * 4 * CELL; int at = i + k * grid;
++            rain[at] = clima.rain(x, z, now); humid[at] = clima.humid(x, z, now); storm[at] = rain[at] > .02f ? clima.thunder(x, z, now) : 0;
++        }
++        for (int i = 0; i < N; i++) for (int k = 0; k < N; k++) {
++            int g = i >> 2, h = k >> 2, at = g + h * grid; float fx = (i & 3) / 4f, fz = (k & 3) / 4f;
++            boolean deep = sx + i * CELL > 47000;
++            float wet = lerp(rain, at, grid, fx, fz), damp = deep ? .9f : lerp(humid, at, grid, fx, fz), bolt = deep ? 0 : lerp(storm, at, grid, fx, fz);
++            if (deep) wet = Math.min(.35f, wet);
++            if (!cloud(table, ox + (i + .5) * CELL, oz + (k + .5) * CELL, now / 2600., damp, wet)) continue;
++            tone[i + k * N] = (byte) (1 + Math.round(15 * Math.min(1, wet * .55f + bolt * .45f)));
++        }
++        if (memory == null) memory = new ByteBufferBuilder(1 << 18);
++        var out = new BufferBuilder(memory, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
++        var all = sheet(tone, N);
++        for (var q : all) {
++            int c = 0xFFFF0000 | (q[4] - 1) * 17 << 8; float x0 = q[0] * CELL, z0 = q[1] * CELL, x1 = q[2] * CELL, z1 = q[3] * CELL;
++            out.addVertex(x0, 0, z0).setColor(c); out.addVertex(x0, 0, z1).setColor(c); out.addVertex(x1, 0, z1).setColor(c); out.addVertex(x1, 0, z0).setColor(c);
++        }
++        return new Made(out.build(), epoch, cx - N / 2, cz - N / 2, now, all.size());
++    }
++    private static float lerp(float[] v, int at, int grid, float x, float z) { return Mth.lerp(z, Mth.lerp(x, v[at], v[at + 1]), Mth.lerp(x, v[at + grid], v[at + grid + 1])); }
++
++    /** x e z ja sem a deriva do vento, na conta das nuvens. */
++    static void draw(Matrix4f view, Matrix4f projection, double x, double y, double z, long now, byte[] table, Runnable uniforms) {
++        var made = DONE.getAndSet(null);
++        if (made != null) {
++            if (made.epoch == epoch) {
++                empty = made.mesh == null;
++                if (!empty) {
++                    if (mesh == null) mesh = new VertexBuffer(VertexBuffer.Usage.DYNAMIC);
++                    mesh.bind(); mesh.upload(made.mesh); VertexBuffer.unbind();
++                }
++                atX = made.x; atZ = made.z; built = made.time; quads = made.quads;
++            } else if (made.mesh != null) made.mesh.close();
++            busy = false;
++        }
++        int cx = Mth.floor(x / CELL), cz = Mth.floor(z / CELL);
++        // A beirada some antes do fim da folha, entao ha seis quadrados de sobra para andar sem refazer nada.
++        boolean old = built == Long.MIN_VALUE || now - built > LIFE || now < built || Math.abs(cx - atX - N / 2) > 3 || Math.abs(cz - atZ - N / 2) > 3;
++        if (old && !busy) {
++            busy = true;
++            if (worker == null) worker = Executors.newSingleThreadExecutor(t -> { var th = new Thread(t, "Nuvens lisas"); th.setDaemon(true); th.setPriority(Thread.MIN_PRIORITY); return th; });
++            int e = epoch;
++            worker.execute(() -> {
++                try { DONE.set(build(e, cx, cz, now, table)); }
++                catch (Throwable t) { com.mojang.logging.LogUtils.getLogger().warn("Nuvens lisas: {}", t.toString()); busy = false; }
++            });
++        }
++        if (empty || mesh == null || shader == null) return;
++        RenderSystem.enableBlend();
++        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
++        RenderSystem.enableDepthTest();
++        RenderSystem.depthFunc(GL11.GL_LEQUAL);
++        RenderSystem.disableCull();
++        RenderSystem.setShader(() -> shader);
++        uniforms.run();
++        shader.safeGetUniform("Offset").set((float) (atX * (double) CELL - x), (float) y, (float) (atZ * (double) CELL - z));
++        mesh.bind();
++        mesh.drawWithShader(view, projection, shader);
++        VertexBuffer.unbind();
++        RenderSystem.enableCull();
++        RenderSystem.defaultBlendFunc();
++        RenderSystem.disableBlend();
++    }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
-index 6abed99..589ebc8 100644
+index 6abed99..7371b64 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 @@ -34,7 +34,7 @@ public final class FbGraphics {
@@ -85,27 +340,135 @@ index 6abed99..589ebc8 100644
      public enum Opt {
          NUVENS("Nuvens", "Até onde as nuvens do mod aparecem. Perto é mais leve.", 1, 1, 2, 3, "Desligadas", "Perto", "Médias", "Longe"),
 -        VOLUME("Forma das nuvens", "Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 1, 2, 2, "Simples", "Sem véu", "Completa"),
-+        VOLUME("Forma das nuvens", "Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 1, 1, 2, "Simples", "Sem véu", "Completa"),
++        VOLUME("Forma das nuvens", "Quadradas são lisas como as do jogo, no lugar e na cor do clima: as mais leves. Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 2, 2, 3, "Quadradas", "Simples", "Sem véu", "Completa"),
          VISTA("Vista ao longe", "Qualidade das ilhas, do mar e dos marcos além da distância de visão do jogo. Batata: formas simples e alcance curto. Baixa: mata simplificada. Média: vegetação completa. Alta: ladeiras e copas quase como as de verdade. Desligada tira tudo.", 1, 2, 3, 4, "Desligada", "Batata", "Baixa", "Média", "Alta"),
          AURORA("Aurora boreal", "Força das luzes no céu à noite. O evento acontece do mesmo jeito.", 2, 2, 2, 2, "Desligada", "Fraca", "Normal", "Forte"),
          CADENTES("Estrelas cadentes", "Riscos no céu nas noites de chuva de estrelas. A que cai no mundo sempre aparece.", 1, 1, 2, 2, "Desligadas", "Poucas", "Todas"),
-@@ -49,6 +49,7 @@ public final class FbGraphics {
+@@ -48,7 +48,10 @@ public final class FbGraphics {
+         PEDACOS("Blocos no ar", "Pedaços do chão que voam nos golpes da Divindade.", 1, 1, 2, 2, "Desligados", "Poucos", "Todos"),
          TREMOR("Tremor da tela", "Força do tremor nas pancadas e explosões.", 3, 3, 3, 3, "Desligado", "Fraco", "Médio", "Normal"),
          CLAROES("Clarões", "Força dos clarões que cobrem a tela.", 2, 2, 2, 2, "Mínimos", "Fracos", "Normais"),
++        PAINEL("Painel do jogo", "Barra de itens, vida, bússola e textos. Aliviado redesenha nove vezes por segundo em vez de a cada quadro.", 0, 1, 1, 1, "Aliviado", "A cada quadro"),
++        BRACOS("Braços na primeira pessoa", "Animados são os braços do Punchy, com balanço, física e poses próprias. Simples são os do jogo, mais leves.", 0, 1, 1, 1, "Simples", "Animados"),
          GUARDA("Guarda dos 60 quadros", "Quando o jogo pesa, espalha o trabalho do mar, das velas e das partículas entre os quadros. Com folga não muda nada.", 1, 1, 1, 1, "Desligada", "Ligada"),
 +        MINIMO("Mínimo de 30 quadros", "Se nem assim o jogo chega a 30 quadros, diminui por um tempo nuvens, vista ao longe, mar e, por último, a distância de visão. Com folga tudo volta sozinho.", 1, 1, 1, 1, "Desligado", "Ligado"),
          RESOLUCAO("Resolução do mundo", "Automática desenha o mundo um pouco menor só enquanto o vídeo não dá conta. Letras e menus ficam sempre nítidos.", 0, 0, 0, 0, "Automática", "Sempre cheia");
  
          final String title, tip;
-@@ -140,7 +141,7 @@ public final class FbGraphics {
+@@ -83,11 +86,13 @@ public final class FbGraphics {
+             var j = JsonParser.parseString(Files.readString(file())).getAsJsonObject();
+             // Antes a vista tinha so Perto e Longe: quem desligou continua sem ela, os outros ficam no nivel parecido.
+             if (j.has("vista") && !j.has(key(Opt.VISTA))) Opt.VISTA.value = new int[]{0, 2, 3}[Math.clamp(j.get("vista").getAsInt(), 0, 2)];
++            // Antes a forma comecava na Simples; as quadradas entraram embaixo dela.
++            if (j.has("volume") && !j.has(key(Opt.VOLUME))) Opt.VOLUME.value = Math.clamp(j.get("volume").getAsInt() + 1, 1, 3);
+             for (var o : Opt.values()) { var k = key(o); if (j.has(k)) o.value = Math.clamp(j.get(k).getAsInt(), 0, o.steps.length - 1); }
+         } catch (IOException | RuntimeException e) { LogUtils.getLogger().warn("graficos.json ilegivel, valem os valores de fabrica: {}", e.toString()); }
+     }
+ 
+-    private static String key(Opt o) { return o == Opt.VISTA ? "vista_qualidade" : o.name().toLowerCase(Locale.ROOT); }
++    private static String key(Opt o) { return o == Opt.VISTA ? "vista_qualidade" : o == Opt.VOLUME ? "nuvens_forma" : o.name().toLowerCase(Locale.ROOT); }
+ 
+     static void save() {
+         var j = new JsonObject();
+@@ -140,7 +145,7 @@ public final class FbGraphics {
              if (began == -2) began = FbSea.get(FbSea.Opt.TEXTURAS);
              part("Mar e navios", sea);
              part("Efeitos", rows(Opt.FUMACA, Opt.PEGADAS, Opt.ITENS, Opt.PEDACOS, Opt.TREMOR, Opt.CLAROES));
 -            part("Desempenho", rows(Opt.GUARDA, Opt.RESOLUCAO));
-+            part("Desempenho", rows(Opt.GUARDA, Opt.MINIMO, Opt.RESOLUCAO));
++            part("Desempenho", rows(Opt.PAINEL, Opt.BRACOS, Opt.GUARDA, Opt.MINIMO, Opt.RESOLUCAO));
              list.addSmall(Button.builder(Component.literal("Escolher tudo pelo meu PC"), b -> { FbProfile.apply(FbProfile.fit()); minecraft.setScreen(new Page(lastScreen)); })
                  .tooltip(Tooltip.create(Component.literal("Olha a memória e o vídeo deste computador e põe o conjunto que cabe nele, também nas opções do jogo."))).width(150).build(), null);
          }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java
+new file mode 100644
+index 0000000..6870cbd
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java
+@@ -0,0 +1,84 @@
++package com.com.toin.tpirateswg.tpirateswg;
++
++import com.com.toin.tpirateswg.tpirateswg.mixin.MainTargetAccessor;
++import com.mojang.blaze3d.pipeline.RenderTarget;
++import com.mojang.blaze3d.pipeline.TextureTarget;
++import com.mojang.blaze3d.platform.GlStateManager;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.BufferUploader;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.Tesselator;
++import com.mojang.blaze3d.vertex.VertexFormat;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.renderer.GameRenderer;
++
++/**
++ * Painel aliviado: o que fica por cima do mundo (barra, vida, bussola, textos, F3) vai para uma folha transparente, refeita algumas vezes por segundo.
++ * Nos outros quadros a folha pronta e so colada, um desenho no lugar de dezenas. Telas abertas continuam desenhadas na hora.
++ */
++public final class FbHud {
++    private static final long EVERY = 110_000_000L;
++    private static RenderTarget sheet;
++    private static boolean taking, broken, inner;
++    private static long taken;
++    private static int slot;
++    private static Object screen;
++
++    private FbHud() {}
++
++    private static boolean fits() {
++        return !broken && FbPace.on && FbGraphics.get(FbGraphics.Opt.PAINEL) == 0 && FbPace.mean() > 9 && !FbQuiet.bar() && !FbQuiet.jailed() && !SmpLodClient.shaderpack();
++    }
++
++    public static void draw(GuiGraphics g, Runnable hud) {
++        if (!fits()) { taken = 0; hud.run(); return; }
++        var mc = Minecraft.getInstance(); var main = mc.getMainRenderTarget();
++        int w = main.width, h = main.height, at = mc.player == null ? 0 : mc.player.getInventory().selected;
++        long now = System.nanoTime();
++        g.flush();
++        if (sheet == null || sheet.width != w || sheet.height != h || now - taken > EVERY || at != slot || mc.screen != screen) {
++            if (sheet == null) sheet = new TextureTarget(w, h, true, Minecraft.ON_OSX);
++            else if (sheet.width != w || sheet.height != h) sheet.resize(w, h, Minecraft.ON_OSX);
++            slot = at; screen = mc.screen; taken = now;
++            sheet.setClearColor(0, 0, 0, 0);
++            sheet.clear(Minecraft.ON_OSX);
++            ((MainTargetAccessor) mc).tpirateswg$main(sheet);
++            sheet.bindWrite(true);
++            taking = true;
++            try { RenderSystem.defaultBlendFunc(); hud.run(); g.flush(); }
++            catch (RuntimeException e) { broken = true; throw e; }
++            finally {
++                taking = false;
++                ((MainTargetAccessor) mc).tpirateswg$main(main);
++                main.bindWrite(true);
++            }
++        }
++        RenderSystem.enableBlend();
++        // A folha ja guarda a cor multiplicada pela transparencia.
++        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
++        // Nao serve a colagem do jogo: o Sodium a troca por uma copia, que apagaria o mundo.
++        RenderSystem.disableDepthTest();
++        RenderSystem.setShaderColor(1, 1, 1, 1);
++        RenderSystem.setShader(GameRenderer::getPositionTexShader);
++        RenderSystem.setShaderTexture(0, sheet.getColorTextureId());
++        var at4 = g.pose().last().pose(); 
++        // A tela pode ter um resto que nao fecha um ponto inteiro da interface.
++        double scale = mc.getWindow().getGuiScale(); float x = (float) (w / scale), y = (float) (h / scale);
++        var quad = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
++        quad.addVertex(at4, 0, y, 0).setUv(0, 0); quad.addVertex(at4, x, y, 0).setUv(1, 0); quad.addVertex(at4, x, 0, 0).setUv(1, 1); quad.addVertex(at4, 0, 0, 0).setUv(0, 1);
++        BufferUploader.drawWithShader(quad.buildOrThrow());
++        RenderSystem.defaultBlendFunc();
++        RenderSystem.enableDepthTest();
++    }
++
++    /** Enquanto a folha e feita, a transparencia dela tem de somar certo, seja qual for a mistura que cada desenho pede. Verdadeiro quando ja misturou. */
++    public static boolean blend(int source, int target) {
++        if (!taking || inner) return false;
++        inner = true;
++        // So cobre quem pinta por cima (cor pura ou cor vezes transparencia) e a mira, que inverte. Quem soma luz ou escurece o fundo deixa a transparencia como estava.
++        try { if (!((source == 1 || source == 770) && (target == 771 || target == 0) || source == 775)) GlStateManager._blendFuncSeparate(source, target, 0, 1); else GlStateManager._blendFuncSeparate(source, target, 1, 771); }
++        finally { inner = false; }
++        return true;
++    }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbPace.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbPace.java
 index 774d23c..bedebc3 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbPace.java
@@ -191,8 +554,21 @@ index 774d23c..bedebc3 100644
 -    static String state() { return "folga nivel " + level() + (fixed >= 0 ? " fixo" : "") + ", escala do mundo " + FbScale.now() + ", video " + Math.round(FbScale.video() * 10) / 10. + " ms, trabalho " + Math.round(load * 10) / 10. + " ms, malhas do mar repetidas " + FbSeaMesh.again + " de " + (FbSeaMesh.again + FbSeaMesh.built); }
 +    static String state() { return "folga nivel " + level() + (fixed >= 0 ? " fixo" : "") + FbRelief.state() + ", escala do mundo " + FbScale.now() + ", video " + Math.round(FbScale.video() * 10) / 10. + " ms, trabalho " + Math.round(load * 10) / 10. + " ms, malhas do mar repetidas " + FbSeaMesh.again + " de " + (FbSeaMesh.again + FbSeaMesh.built); }
  }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProbe.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProbe.java
+index 9370a39..f50d11c 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProbe.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProbe.java
+@@ -203,7 +203,7 @@ final class FbProbe {
+         worker.start();
+     }
+ 
+-    private static String mod(String c, String m) {
++    static String mod(String c, String m) {
+         if (m.contains("$")) { var p = m.split("\\$"); if (p.length >= 3 && (p[0].equals("handler") || p[0].startsWith("redirect") || p[0].startsWith("wrap") || p[0].startsWith("modify") || p[0].equals("localvar") || p[0].equals("constant"))) return "mixin " + (p.length > 3 ? p[2] : p[1]) + "." + p[p.length - 1]; }
+         if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.startsWith("net.minecraft.") || c.startsWith("com.mojang.") || c.startsWith("org.lwjgl.") || c.startsWith("it.unimi") || c.startsWith("net.neoforged") || c.startsWith("com.google") || c.startsWith("org.joml") || c.startsWith("io.netty") || c.startsWith("cpw.") || c.startsWith("org.apache") || c.startsWith("com.llamalad7") || c.startsWith("org.spongepowered")) return null;
+         var p = c.split("\\."); return String.join(".", java.util.Arrays.copyOf(p, Math.min(p.length - 1, 4)));
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
-index f5d072c..e733291 100644
+index f5d072c..f3e2c00 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
 @@ -20,7 +20,7 @@ public final class FbProfile {
@@ -210,8 +586,8 @@ index f5d072c..e733291 100644
      private static Kind mine;
 -    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas. */
 -    private static final int EDITION = 2;
-+    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas; na 2 o Medio via 10 chunks e nao cabia em video integrado. */
-+    private static final int EDITION = 3;
++    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas; na 2 o Medio via 10 chunks e nao cabia em video integrado; na 3 o Batata tinha nuvem de volume. */
++    private static final int EDITION = 4;
 +    private static int was = EDITION;
      private static boolean stale;
  
@@ -225,16 +601,25 @@ index f5d072c..e733291 100644
              else { var o = FMLPaths.GAMEDIR.get().resolve("options.txt"); fresh = !Files.exists(o) || Files.readAllLines(o).size() < 20; }
          } catch (Exception e) { com.mojang.logging.LogUtils.getLogger().warn("Perfil de video: {}", e.toString()); }
          FbGraphics.load(mine == null ? -1 : mine.ordinal());
-@@ -58,14 +59,20 @@ public final class FbProfile {
+@@ -58,14 +59,29 @@ public final class FbProfile {
      /** Quem ja tinha um conjunto recebe o mar certo dele. So passa ao Batata o PC que e dele e que nunca mexeu nas opcoes do Leve. */
      private static void renew(Minecraft mc) {
          var o = mc.options; var k = Kind.LEVE;
 +        // O Medio ficou mais leve. So muda quem nunca mexeu nas opcoes que ele escreveu.
-+        if (mine == Kind.MEDIO && o.renderDistance().get() == 10 && o.simulationDistance().get() == 6 && o.biomeBlendRadius().get() == 2 && o.particles().get() == ParticleStatus.ALL) {
++        if (was < 3 && mine == Kind.MEDIO && o.renderDistance().get() == 10 && o.simulationDistance().get() == 6 && o.biomeBlendRadius().get() == 2 && o.particles().get() == ParticleStatus.ALL) {
 +            apply(Kind.MEDIO);
 +            net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToasts(), net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("Desempenho: Médio"), Component.literal("Ficou mais leve. Troque em Opções."));
 +            return;
 +        }
++        if (mine == Kind.BATATA) {
++            // So reescreve tudo para quem nunca mexeu; nos outros entram apenas as nuvens quadradas.
++            var b = Kind.BATATA;
++            if (o.renderDistance().get() == b.far && o.simulationDistance().get() == b.live && o.biomeBlendRadius().get() == b.blend && o.particles().get() == b.dust) apply(b);
++            else { FbGraphics.set("VOLUME", 0); FbGraphics.save(); write(); }
++            net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToasts(), net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("Desempenho: Batata"), Component.literal("Ficou bem mais leve, com nuvens quadradas."));
++            return;
++        }
++        if (was >= 3) { write(); return; }
          boolean same = mine == k && o.renderDistance().get() == k.far && o.simulationDistance().get() == k.live && o.biomeBlendRadius().get() == k.blend && o.particles().get() == k.dust && o.graphicsMode().get() == k.look;
 -        if (same && fit() == Kind.BATATA) {
 +        if (was < 2 && same && fit() == Kind.BATATA) {
@@ -248,12 +633,21 @@ index f5d072c..e733291 100644
          catch (ReflectiveOperationException | RuntimeException | LinkageError t) { com.mojang.logging.LogUtils.getLogger().warn("Nivel do mar: {}", t.toString()); }
          write();
      }
+@@ -117,6 +133,8 @@ public final class FbProfile {
+         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { com.mojang.logging.LogUtils.getLogger().warn("Shader fica como esta: {}", e.toString()); }
+     }
+ 
++    static boolean bare() { return mine == Kind.BATATA; }
++
+     static String title() { return mine == null ? "sem conjunto" : mine.title; }
+ 
+     @SubscribeEvent static void button(ScreenEvent.Init.Post e) {
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
 new file mode 100644
-index 0000000..b58f921
+index 0000000..4048135
 --- /dev/null
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
-@@ -0,0 +1,79 @@
+@@ -0,0 +1,81 @@
 +package com.com.toin.tpirateswg.tpirateswg;
 +
 +import com.com.toin.tpirateswg.tpirateswg.FbGraphics.Opt;
@@ -280,6 +674,8 @@ index 0000000..b58f921
 +    private FbRelief() {}
 +
 +    static int step() { return step; }
++    /** Hora de tirar tudo que e enfeite: o conjunto mais leve, ou qualquer um que ja desceu quase todos os degraus. */
++    public static boolean bare() { return FbProfile.bare() || step > 2; }
 +    static String state() { return step == 0 ? "" : ", alívio " + step + " de " + TOP; }
 +
 +    /** Duas vezes por segundo, com o quadro tipico de agora. */
@@ -313,9 +709,9 @@ index 0000000..b58f921
 +        boolean down = to < step;
 +        step = to;
 +        FbGraphics.uncap();
-+        if (step > 0) { cap(Opt.VOLUME, 0); cap(Opt.CHUVA, 0); cap(Opt.MAR, 1); cap(Opt.FUMACA, 0); cap(Opt.CADENTES, 1); cap(Opt.AURORA, 1); cap(Opt.PEDACOS, 1); cap(Opt.PEGADAS, 0); }
++        if (step > 0) { cap(Opt.VOLUME, 1); cap(Opt.CHUVA, 0); cap(Opt.MAR, 1); cap(Opt.FUMACA, 0); cap(Opt.CADENTES, 1); cap(Opt.AURORA, 1); cap(Opt.PEDACOS, 1); cap(Opt.PEGADAS, 0); }
 +        if (step > 1) { cap(Opt.NUVENS, 1); cap(Opt.VISTA, 2); }
-+        if (step > 2) cap(Opt.VISTA, 1);
++        if (step > 2) { cap(Opt.VISTA, 1); cap(Opt.VOLUME, 0); cap(Opt.PAINEL, 0); }
 +        sea(Math.min(step, 3));
 +        com.mojang.logging.LogUtils.getLogger().info("Minimo de 30 quadros: {} degrau {} de {}", down ? "volta ao" : "desce ao", step, TOP);
 +    }
@@ -334,10 +730,18 @@ index 0000000..b58f921
 +    public static int far(int asked) { return step >= TOP && Minecraft.getInstance().level != null ? Math.min(asked, 6) : asked; }
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
-index ff2fa8f..3301d43 100644
+index ff2fa8f..e93efab 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
-@@ -353,6 +353,7 @@ final class FbRemoteQa {
+@@ -123,6 +123,7 @@ final class FbRemoteQa {
+                 mc.createWorldOpenFlows().createFreshLevel("filme", new net.minecraft.world.level.LevelSettings("filme", net.minecraft.world.level.GameType.CREATIVE, false, net.minecraft.world.Difficulty.NORMAL, true, new net.minecraft.world.level.GameRules(), net.minecraft.world.level.WorldDataConfiguration.DEFAULT), new net.minecraft.world.level.levelgen.WorldOptions(seed, true, false),
+                         r -> r.registryOrThrow(net.minecraft.core.registries.Registries.WORLD_PRESET).getHolderOrThrow(preset).value().createWorldDimensions(), mc.screen); }); }
+             case "vivo" -> forever = true;
++            case "relatorio" -> FbReport.start(mc, v.isEmpty() ? "pedido" : v);
+             case "comoeu" -> { var s = mc.getSingleplayerServer(); s.execute(() -> { var me = s.getPlayerList().getPlayers().getFirst(); s.getCommands().performPrefixedCommand(me.createCommandSourceStack().withPermission(4), v); }); }
+             // Tela final com N pessoas inventadas; a primeira e quem joga.
+             case "reis" -> { var s = mc.getSingleplayerServer(); s.execute(() -> { var me = s.getPlayerList().getPlayers().getFirst(); var l = new net.minecraft.nbt.ListTag(); int n = Integer.parseInt(v);
+@@ -353,6 +354,7 @@ final class FbRemoteQa {
              case "volta_ao_menu" -> { wait = 40; mc.tell(() -> { mc.level.disconnect(); mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen()); }); }
              case "prio" -> { Thread.currentThread().setPriority(Integer.parseInt(v)); log("desenho em prioridade " + Thread.currentThread().getPriority() + " na linha " + Thread.currentThread().getName()); }
              case "escala" -> { FbScale.fixed = v.equals("auto") ? -1 : Integer.parseInt(v); log(FbPace.state()); }
@@ -345,6 +749,115 @@ index ff2fa8f..3301d43 100644
              case "folga" -> { FbPace.on = !v.equals("0"); FbPace.fixed = v.equals("auto") || v.equals("0") ? -1 : Integer.parseInt(v); log(FbPace.state()); }
              case "memoria" -> FbProbe.memory(v);
              case "despejo" -> FbProbe.dump(v);
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbReport.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbReport.java
+new file mode 100644
+index 0000000..5fca562
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbReport.java
+@@ -0,0 +1,103 @@
++package com.com.toin.tpirateswg.tpirateswg;
++
++import com.mojang.blaze3d.platform.GlUtil;
++import java.lang.management.ManagementFactory;
++import java.nio.file.Files;
++import java.util.HashMap;
++import java.util.HashSet;
++import java.util.List;
++import java.util.Locale;
++import java.util.Map;
++import net.minecraft.client.Minecraft;
++import net.neoforged.api.distmarker.Dist;
++import net.neoforged.bus.api.SubscribeEvent;
++import net.neoforged.fml.common.EventBusSubscriber;
++import net.neoforged.fml.loading.FMLPaths;
++import net.neoforged.neoforge.client.event.ClientTickEvent;
++
++/**
++ * Quando o jogo passa um tempo abaixo de 30 quadros, anota em floodborn/desempenho.txt onde o computador gasta o tempo: 12 segundos de amostras, ate tres vezes por sessao.
++ * So fala do desempenho: nada de nome, lugar ou conversa, e nada sai do computador.
++ */
++@EventBusSubscriber(modid = tpirateswg.MODID, value = Dist.CLIENT)
++final class FbReport {
++    private static final int SECONDS = 12;
++    private static int inside, slow, made, pause;
++    private static volatile boolean busy;
++
++    private FbReport() {}
++
++    @SubscribeEvent static void tick(ClientTickEvent.Post e) {
++        var mc = Minecraft.getInstance();
++        if (mc.level == null || mc.player == null) { inside = slow = 0; return; }
++        if (mc.isPaused() || !mc.isWindowActive()) { slow = 0; return; }
++        // O primeiro minuto do mundo e carga, nao jogo.
++        if (++inside < 1200 || made > 2 || busy || --pause > 0) return;
++        slow = FbPace.mean() > 34 ? slow + 1 : Math.max(0, slow - 2);
++        if (slow > 300) { slow = 0; pause = 6000; start(mc, "automatico"); }
++    }
++
++    static void start(Minecraft mc, String why) {
++        if (busy) return;
++        busy = true; made++;
++        var draw = Thread.currentThread(); var local = mc.getSingleplayerServer(); var serve = local == null ? null : local.getRunningThread();
++        String card = GlUtil.getRenderer() + " " + GlUtil.getOpenGLVersion(), state = FbPace.state();
++        var head = String.format(Locale.ROOT, "== %s, %s, janela %dx%d, distancia %d, %s%n%s%nvideo: %s%n", why, FbProfile.title(), mc.getWindow().getWidth(), mc.getWindow().getHeight(), mc.options.getEffectiveRenderDistance(),
++            local == null ? "servidor de fora" : String.format(Locale.ROOT, "mundo proprio, tique %.1f ms", local.getAverageTickTimeNanos() / 1e6), state, card);
++        var worker = new Thread(() -> { try { write(head, draw, serve); } catch (Exception x) { com.mojang.logging.LogUtils.getLogger().warn("Relatorio de desempenho: {}", x.toString()); } finally { busy = false; } }, "Relatorio de desempenho");
++        worker.setDaemon(true);
++        worker.start();
++    }
++
++    private static final class Tally {
++        final Thread of; int all, busy; final Map<String, Integer> owner = new HashMap<>(), in = new HashMap<>(), top = new HashMap<>();
++        Tally(Thread of) { this.of = of; }
++        void take() {
++            var s = of.getStackTrace(); all++;
++            if (s.length == 0) return;
++            for (var x : s) { String m = x.getMethodName(); if (m.equals("waitUntilNextTick") || m.equals("limitDisplayFPS")) return; }
++            busy++;
++            var once = new HashSet<String>(); String who = null;
++            for (int i = 0; i < s.length; i++) {
++                String c = s[i].getClassName(), m = s[i].getMethodName(), k = c.substring(c.lastIndexOf('.') + 1) + "." + m;
++                if (i == 0) top.merge(k, 1, Integer::sum);
++                if (once.add(k)) in.merge(k, 1, Integer::sum);
++                if (who == null) who = FbProbe.mod(c, m);
++            }
++            owner.merge(who == null ? "minecraft" : who, 1, Integer::sum);
++        }
++        void tell(StringBuilder out, String name) {
++            out.append(String.format(Locale.ROOT, "%n-- %s: ocupada %d%% de %d amostras%n", name, busy * 100 / Math.max(1, all), all));
++            for (var part : List.of(Map.entry("donos", owner), Map.entry("no topo", top), Map.entry("por dentro", in))) {
++                out.append(part.getKey()).append(": ");
++                part.getValue().entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(part.getKey().equals("por dentro") ? 220 : 45)
++                    .forEach(x -> out.append(String.format(Locale.ROOT, "%.1f %s; ", x.getValue() * 100. / Math.max(1, busy), x.getKey())));
++                out.append(System.lineSeparator());
++            }
++        }
++    }
++
++    private static long gc() { long n = 0; for (var b : ManagementFactory.getGarbageCollectorMXBeans()) n += Math.max(0, b.getCollectionTime()); return n; }
++
++    private static void write(String head, Thread draw, Thread serve) throws Exception {
++        var os = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
++        var jit = ManagementFactory.getCompilationMXBean();
++        var tallies = serve == null ? List.of(new Tally(draw)) : List.of(new Tally(draw), new Tally(serve));
++        os.getCpuLoad(); os.getProcessCpuLoad();
++        long gc = gc(), compiled = jit.getTotalCompilationTime(), began = System.nanoTime(), end = began + SECONDS * 1_000_000_000L;
++        while (System.nanoTime() < end) { for (var t : tallies) t.take(); Thread.sleep(12); }
++        var r = Runtime.getRuntime();
++        var out = new StringBuilder(head);
++        out.append(String.format(Locale.ROOT, "processador: %d linhas, computador todo %.0f%%, so o jogo %.0f%%%nmemoria: computador %d MB, livre %d MB; jogo usa %d de %d MB%nem %d s: limpeza de memoria %d ms, java traduzindo codigo %d ms%n",
++            r.availableProcessors(), os.getCpuLoad() * 100, os.getProcessCpuLoad() * 100, os.getTotalMemorySize() >> 20, os.getFreeMemorySize() >> 20, r.totalMemory() - r.freeMemory() >> 20, r.maxMemory() >> 20,
++            SECONDS, gc() - gc, jit.getTotalCompilationTime() - compiled));
++        tallies.getFirst().tell(out, "desenho");
++        if (tallies.size() > 1) tallies.get(1).tell(out, "servidor de dentro");
++        out.append(System.lineSeparator());
++        var file = FMLPaths.GAMEDIR.get().resolve("floodborn").resolve("desempenho.txt");
++        Files.createDirectories(file.getParent());
++        // So a ultima sessao interessa: o primeiro relatorio apaga os antigos.
++        if (made < 2) Files.writeString(file, out); else Files.writeString(file, out, java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND);
++        com.mojang.logging.LogUtils.getLogger().info("Relatorio de desempenho gravado em floodborn/desempenho.txt");
++    }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbScale.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbScale.java
 index 89f2281..3e4507c 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbScale.java
@@ -384,9 +897,18 @@ index 89f2281..3e4507c 100644
          else calm = 0;
      }
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
-index 9816e64..5c2a2fb 100644
+index 9816e64..fb50d16 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
+@@ -18,7 +18,7 @@ public final class FbSea {
+         MALHA("Detalhe do mar", "Até onde as ondas têm forma fina. É o que mais pesa em alto-mar.", "mar", "sea", new Object[]{"LOW", "MEDIUM", "HIGH", "ULTRA"}, "Baixo", "Médio", "Alto", "Máximo"),
+         CONTA("Movimento do mar", "Suavizado calcula as ondas dez vezes por segundo e completa o resto.", "mar_ticks", "seaTicks", new Object[]{2, 1}, "Suavizado", "Completo"),
+         CRISTAS("Cristas brancas", "Espuma nas pontas das ondas em alto-mar.", null, null, new Object[]{0, 1}, "Desligadas", "Ligadas"),
+-        PRAIA("Ondas na praia", "Até onde aparecem as ondas quebrando e a areia molhada.", "praia", "surf", new Object[]{32, 64, 96, 160}, "Bem perto", "Perto", "Médias", "Longe"),
++        PRAIA("Ondas na praia", "Até onde aparecem as ondas quebrando e a areia molhada. Simples deixa só a onda, mais lisa e bem perto.", "praia", "surf", new Object[]{32, 64, 96, 160}, "Simples", "Perto", "Médias", "Longe"),
+         BORRIFO("Borrifo", "Quantidade de respingo e névoa do mar.", "borrifo", "drops", new Object[]{20, 40, 70, 100}, "Pouco", "Médio", "Bastante", "Todo"),
+         CORDAS("Cordas dos navios", "Até onde as cordas balançam.", "corda_balanca", "ropeMotion", new Object[]{0, 10, 20, 40, 64}, "Paradas", "Só perto", "Médias", "Longe", "Bem longe"),
+         VELAS("Pano das velas", "Quantas dobras a vela tem de perto.", "vela", "cloth", new Object[]{8, 12, 16, 24}, "Simples", "Médio", "Bom", "Completo"),
 @@ -47,13 +47,19 @@ public final class FbSea {
  
      private static ModConfigSpec.BooleanValue caps() throws ReflectiveOperationException { return (ModConfigSpec.BooleanValue) Class.forName("com.toin.piratesableseas.SableSeasConfig").getField("enableWhitecaps").get(null); }
@@ -408,10 +930,12 @@ index 9816e64..5c2a2fb 100644
              var v = now.getClass().getMethod(o.part).invoke(now);
              if (v instanceof Enum<?> e) { for (int i = 0; i < o.each.length; i++) if (e.name().equals(o.each[i])) return i; return 2; }
              double n = v instanceof Boolean b ? b ? 1 : 0 : ((Number) v).doubleValue() * (o == Opt.BORRIFO ? 100 : 1);
-@@ -108,6 +114,8 @@ public final class FbSea {
+@@ -107,7 +113,9 @@ public final class FbSea {
+                 // No Leve a onda perto do barco continua com forma: a malha LOW a achata, e so o Batata precisa dela.
                  put(s, "ajustes.mar", k == FbProfile.Kind.LEVE ? "MEDIUM" : "CUSTOM");
                  if (k == FbProfile.Kind.BATATA) for (var o : List.of(Opt.PRAIA, Opt.BORRIFO, Opt.CORDAS, Opt.VELAS, Opt.PECAS)) put(s, "ajustes." + o.key, o.each[0]);
-                 if (k == FbProfile.Kind.BATATA) put(s, "ajustes.corda_volume", 0);
+-                if (k == FbProfile.Kind.BATATA) put(s, "ajustes.corda_volume", 0);
++                if (k == FbProfile.Kind.BATATA) { put(s, "ajustes.corda_volume", 0); put(s, "ajustes.mar_ticks", 3); }
 +                // No Medio as ondas sao as mesmas, mas a conta cheia sai dez vezes por segundo em vez de vinte.
 +                if (k == FbProfile.Kind.MEDIO) put(s, "ajustes.mar_ticks", 2);
                  s.save();
@@ -463,189 +987,6 @@ index f2412f4..6f9b1b5 100644
          FbPace.drawn(false); built++;
          return false;
      }
-diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
-new file mode 100644
-index 0000000..048a4d3
---- /dev/null
-+++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
-@@ -0,0 +1,16 @@
-+package com.com.toin.tpirateswg.tpirateswg.mixin;
-+
-+import com.com.toin.tpirateswg.tpirateswg.FbPace;
-+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-+import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.Pseudo;
-+import org.spongepowered.asm.mixin.injection.At;
-+
-+/** O ponto de pesca desenha ate quatro peixes inteiros so para servirem de sombra debaixo d'agua. Sem folga nenhuma, uma sombra basta. */
-+@Pseudo @Mixin(targets = "br.com.toin.reelandripple.client.render.FishingHotspotRenderer", remap = false)
-+public abstract class HotspotFishMixin {
-+    @WrapOperation(method = "render(Lbr/com/toin/reelandripple/entity/FishingHotspotEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
-+        at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I", ordinal = 0), require = 0)
-+    private int tpirateswg$few(int a, int b, Operation<Integer> original) { int n = original.call(a, b); return FbPace.level() >= FbPace.TOP ? Math.min(n, 1) : n; }
-+}
-diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
-index 95e4bc4..9e7f8c0 100644
---- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
-+++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
-@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
- public abstract class HotspotReachMixin {
-     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-     private void tpirateswg$reach(Entity e, Frustum f, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
--        if (FbPace.level() > 1 && e.distanceToSqr(x, y, z) > 36 * 36 && getClass().getName().equals("br.com.toin.reelandripple.client.render.FishingHotspotRenderer")) cir.setReturnValue(false);
-+        if (FbPace.level() > 1 && e.distanceToSqr(x, y, z) > (FbPace.level() >= FbPace.TOP ? 24 * 24 : 36 * 36) && getClass().getName().equals("br.com.toin.reelandripple.client.render.FishingHotspotRenderer")) cir.setReturnValue(false);
-     }
- }
-diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
-index 822d777..215f272 100644
---- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
-+++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
-@@ -8,9 +8,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
- import org.spongepowered.asm.mixin.Mixin;
- import org.spongepowered.asm.mixin.injection.At;
- 
--/** Sorteio dos efeitos dos blocos em volta (goteira, tocha, som de agua): sem folga, fica para o quadro seguinte, que nao tem tique. */
-+/** Sorteio dos efeitos dos blocos em volta (goteira, tocha, som de agua): sem folga, fica para o quadro seguinte, que nao tem tique; sem folga nenhuma, acontece um tique sim e outro nao. */
- @Mixin(Minecraft.class)
- public abstract class LaterDripMixin {
-     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;animateTick(III)V"))
--    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { FbPace.later(level, () -> original.call(level, x, y, z)); }
-+    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { if (FbPace.spare()) FbPace.later(level, () -> original.call(level, x, y, z)); }
- }
-diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java
-new file mode 100644
-index 0000000..da6768b
---- /dev/null
-+++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java
-@@ -0,0 +1,14 @@
-+package com.com.toin.tpirateswg.tpirateswg.mixin;
-+
-+import com.com.toin.tpirateswg.tpirateswg.FbRelief;
-+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-+import net.minecraft.client.Options;
-+import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.injection.At;
-+
-+/** Ultimo degrau do minimo de 30 quadros: o terreno desenhado encurta e a vista ao longe cobre o resto. A opcao da pessoa fica como esta. */
-+@Mixin(Options.class)
-+public abstract class ReliefReachMixin {
-+    @ModifyReturnValue(method = "getEffectiveRenderDistance", at = @At("RETURN"))
-+    private int tpirateswg$shorter(int far) { return FbRelief.far(far); }
-+}
-diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java
-new file mode 100644
-index 0000000..53f0b78
---- /dev/null
-+++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java
-@@ -0,0 +1,30 @@
-+package com.com.toin.tpirateswg.tpirateswg.mixin;
-+
-+import java.util.ArrayList;
-+import org.spongepowered.asm.mixin.Mixin;
-+import org.spongepowered.asm.mixin.Pseudo;
-+import org.spongepowered.asm.mixin.Shadow;
-+import org.spongepowered.asm.mixin.injection.At;
-+import org.spongepowered.asm.mixin.injection.Inject;
-+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-+
-+/**
-+ * Ha mod que cadastra eventos do Architectury numa linha paralela enquanto o menu ja esta rodando, e a lista mudava no meio da leitura:
-+ * o jogo fechava com ConcurrentModificationException. A lista lida nunca muda; quem cadastra poe outra no lugar.
-+ */
-+@Pseudo @Mixin(targets = "dev.architectury.event.EventFactory$EventImpl", remap = false)
-+public abstract class SafeListenersMixin {
-+    @Shadow private Object invoker;
-+    @Shadow private ArrayList<Object> listeners;
-+
-+    @Inject(method = "register", at = @At("HEAD"), cancellable = true, require = 0)
-+    private void tpirateswg$copy(Object listener, CallbackInfo ci) {
-+        synchronized (this) { var l = new ArrayList<>(listeners); l.add(listener); listeners = l; invoker = null; }
-+        ci.cancel();
-+    }
-+    @Inject(method = "unregister", at = @At("HEAD"), cancellable = true, require = 0)
-+    private void tpirateswg$drop(Object listener, CallbackInfo ci) {
-+        synchronized (this) { var l = new ArrayList<>(listeners); l.remove(listener); listeners = l; invoker = null; }
-+        ci.cancel();
-+    }
-+}
-diff --git a/src/main/resources/tpirateswg.mixins.json b/src/main/resources/tpirateswg.mixins.json
-index 0c3c14d..4f13a40 100644
---- a/src/main/resources/tpirateswg.mixins.json
-+++ b/src/main/resources/tpirateswg.mixins.json
-@@ -4,6 +4,7 @@
-   "package": "com.com.toin.tpirateswg.tpirateswg.mixin",
-   "compatibilityLevel": "JAVA_21",
-   "mixins": [
-+    "SafeListenersMixin",
-     "LateSaveMixin",
-     "LatePlayerMixin",
-     "CarvedChunkMixin",
-@@ -86,6 +87,7 @@
-     "BackSlotScreenMixin",
-     "MainTargetAccessor",
-     "WorldScaleMixin",
-+    "ReliefReachMixin",
-     "GlassRestMixin",
-     "HandDepthMixin",
-     "OutlineRestMixin",
-@@ -97,6 +99,7 @@
-     "LaterDripMixin",
-     "DryHoldMixin",
-     "HotspotReachMixin",
-+    "HotspotFishMixin",
-     "ThinMotesMixin",
-     "SeaReuseMixin",
-     "SeaMarginMixin",
-
-From c3a99494d8f84d94f3cc96a0e053ade2b327afbf Mon Sep 17 00:00:00 2001
-From: Claude <noreply@anthropic.com>
-Date: Fri, 1 Jan 2027 21:27:20 +0000
-Subject: [PATCH 2/2] Mapa que ainda nao nasceu nao para mais o servidor nem
- derruba a pessoa
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01NnsWf41ixUQeZTemL6qvBi
----
- PROGRESS.md                                   |  4 +++
- docs/smp/qa/reports/OTIMIZACAO.md             |  1 -
- .../tpirateswg/tpirateswg/SmpChunkWait.java   | 10 +++++++
- .../tpirateswg/mixin/ArrivalBlockMixin.java   | 20 ++++++++++++++
- .../tpirateswg/mixin/ArrivalFallMixin.java    | 26 +++++++++++++++++++
- .../tpirateswg/mixin/ArrivalMoveMixin.java    |  1 +
- .../tpirateswg/mixin/ArrivalPoseMixin.java    | 20 ++++++++++++++
- .../tpirateswg/mixin/ArrivalTickMixin.java    |  1 +
- src/main/resources/tpirateswg.mixins.json     |  3 +++
- 9 files changed, 85 insertions(+), 1 deletion(-)
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalBlockMixin.java
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalFallMixin.java
- create mode 100644 src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ArrivalPoseMixin.java
-
-diff --git a/PROGRESS.md b/PROGRESS.md
-index 5b6123b..621e912 100644
---- a/PROGRESS.md
-+++ b/PROGRESS.md
-@@ -2157,4 +2157,8 @@ O teste com a contagem renovada a cada quadro revelou que o Iris substitui getCl
- - **Causa:** naquele PC a soma do processador pesa mais que o vídeo. Nos primeiros minutos o compilador do Java e a limpeza de memória disputam o mesmo processador com o jogo e com o servidor do mundo local.
- - **Feito:** `FbRelief` (opção Mínimo de 30 quadros, quatro degraus, nada gravado), `FbPace` e `FbScale` por tempo e não por número de quadros, `FbSeaMesh` com mais folga em quadro lento, Médio com visão 8, simulação 5 e resolução 0,85, uma sombra de peixe por cardume e menos gotas no nível mais alto.
- - **Queda consertada:** mod que cadastra evento do Architectury noutra linha durante a abertura fechava o jogo no menu com `ConcurrentModificationException`. Visto uma vez na bancada, com o JAR antigo desta rodada; a causa foi lida no código dele. `SafeListenersMixin` troca a lista em vez de mudá-la.
-+- **Servidor parado por mapa que ainda não nasceu:** voando 60 s na mesma rota sobre mapa novo, o JAR antigo parou o servidor 12 vezes (pior 11,4 s) e o novo nenhuma. O pacote liga `prevent-moving-into-unloaded-chunks` do ServerCore, que o autor já usava, e `ArrivalPoseMixin` e `ArrivalBlockMixin` respondem sem esperar o chão.
-+- **Queda no vazio:** no computador da pessoa o jogo diz que todo chunk existe (`ClientLevel.hasChunk`). Como os mixins `Arrival*` tiraram a espera do servidor, ela caía e morria depois de um teleporte no mundo próprio. `ArrivalFallMixin` a deixa parada até o chão chegar. Nove teleportes, nenhuma queda.
-+- **Bloco de apoio velho:** depois do teleporte o servidor recarregava o mapa antigo para ler o bloco de apoio (22,7 s). `SmpChunkWait.forget` o esquece.
-+- **PENDENTE:** em seis teleportes longos ainda houve uma parada de 4,8 s, em `Level.getFluidState` dentro de `Entity.move`.
- - **Medidas e limites:** [OTIMIZACAO.md](docs/smp/qa/reports/OTIMIZACAO.md#quarta-rodada-mínimo-de-30-quadros-01012027-nuvem). **NÃO medido:** placa de vídeo real.
-diff --git a/docs/smp/qa/reports/OTIMIZACAO.md b/docs/smp/qa/reports/OTIMIZACAO.md
-index e1f7d17..6e92715 100644
---- a/docs/smp/qa/reports/OTIMIZACAO.md
-+++ b/docs/smp/qa/reports/OTIMIZACAO.md
-@@ -225,7 +225,6 @@ Pacote inteiro, mundo novo, 3.000 MB, 1920x991, jogo antigo e novo ao mesmo temp
- | Médio, praia, 3º trecho | 12,6 | 30,5 |
- | Médio, praia, 4º trecho | 10,1 | 49,4 |
- | Médio, limite em 60 | 26,8 | 48,3 |
--| Batata, mar à noite com mapa novo, versão final, 1º trecho | 68,1 | 74,2 |
- 
- - O primeiro minuto depois de entrar quase não muda (2 a 5 quadros com 2 núcleos): é o Java compilando o pacote.
- - Pausa de limpeza de memória: a mais longa, no Remark, foi de 185 a 265 ms para 7 a 21 ms. Varredura em segundo plano de 31% para 16% do tempo.
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
 index 574022b..5970382 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
@@ -773,11 +1114,281 @@ index 6e90983..897b693 100644
          if (entity instanceof ServerPlayer p && p.serverLevel().getChunkSource().getChunkNow(p.getBlockX() >> 4, p.getBlockZ() >> 4) == null) {
              p.serverLevel().getChunkSource().move(p);
              ci.cancel();
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
+new file mode 100644
+index 0000000..3d012c5
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
+@@ -0,0 +1,17 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbPace;
++import com.com.toin.tpirateswg.tpirateswg.FbRelief;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.At;
++
++/** O ponto de pesca desenha ate quatro peixes inteiros so para servirem de sombra debaixo d'agua. Sem folga nenhuma, uma sombra basta; no conjunto mais leve ficam so os aneis na agua. */
++@Pseudo @Mixin(targets = "br.com.toin.reelandripple.client.render.FishingHotspotRenderer", remap = false)
++public abstract class HotspotFishMixin {
++    @WrapOperation(method = "render(Lbr/com/toin/reelandripple/entity/FishingHotspotEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
++        at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(II)I", ordinal = 0), require = 0)
++    private int tpirateswg$few(int a, int b, Operation<Integer> original) { int n = original.call(a, b); return FbRelief.bare() ? 0 : FbPace.level() >= FbPace.TOP ? Math.min(n, 1) : n; }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
+index 95e4bc4..9e7f8c0 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotReachMixin.java
+@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ public abstract class HotspotReachMixin {
+     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
+     private void tpirateswg$reach(Entity e, Frustum f, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
+-        if (FbPace.level() > 1 && e.distanceToSqr(x, y, z) > 36 * 36 && getClass().getName().equals("br.com.toin.reelandripple.client.render.FishingHotspotRenderer")) cir.setReturnValue(false);
++        if (FbPace.level() > 1 && e.distanceToSqr(x, y, z) > (FbPace.level() >= FbPace.TOP ? 24 * 24 : 36 * 36) && getClass().getName().equals("br.com.toin.reelandripple.client.render.FishingHotspotRenderer")) cir.setReturnValue(false);
+     }
+ }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotRingMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotRingMixin.java
+new file mode 100644
+index 0000000..a0044bc
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotRingMixin.java
+@@ -0,0 +1,16 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbRelief;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.Constant;
++import org.spongepowered.asm.mixin.injection.ModifyConstant;
++
++/** Cada anel do ponto de pesca e desenhado ponto a ponto, de 28 a 68. Sem folga, um terco deles ainda marca o lugar. */
++@Pseudo @Mixin(targets = "br.com.toin.reelandripple.client.world.WaterWorldEffectsRenderer", remap = false)
++public abstract class HotspotRingMixin {
++    @ModifyConstant(method = "drawVanillaPixelRippleRing", constant = @Constant(intValue = 28), require = 0)
++    private static int tpirateswg$least(int n) { return FbRelief.bare() ? 10 : n; }
++    @ModifyConstant(method = "drawVanillaPixelRippleRing", constant = @Constant(intValue = 68), require = 0)
++    private static int tpirateswg$most(int n) { return FbRelief.bare() ? 22 : n; }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudBlendMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudBlendMixin.java
+new file mode 100644
+index 0000000..c5fea4a
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudBlendMixin.java
+@@ -0,0 +1,18 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbHud;
++import com.mojang.blaze3d.platform.GlStateManager;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/** A folha do painel precisa da transparencia certa, que as misturas do jogo nao guardam. Fora dela nada muda. */
++@Mixin(value = GlStateManager.class, remap = false)
++public abstract class HudBlendMixin {
++    @Inject(method = "_blendFunc", at = @At("HEAD"), cancellable = true)
++    private static void tpirateswg$both(int source, int target, CallbackInfo ci) { if (FbHud.blend(source, target)) ci.cancel(); }
++
++    @Inject(method = "_blendFuncSeparate", at = @At("HEAD"), cancellable = true)
++    private static void tpirateswg$each(int source, int target, int sourceAlpha, int targetAlpha, CallbackInfo ci) { if (FbHud.blend(source, target)) ci.cancel(); }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java
+new file mode 100644
+index 0000000..a4fdeee
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java
+@@ -0,0 +1,18 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbHud;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import net.minecraft.client.DeltaTracker;
++import net.minecraft.client.gui.Gui;
++import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.renderer.GameRenderer;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++
++/** No painel aliviado, o que fica por cima do mundo so e redesenhado algumas vezes por segundo. */
++@Mixin(GameRenderer.class)
++public abstract class HudSheetMixin {
++    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
++    private void tpirateswg$sheet(Gui gui, GuiGraphics g, DeltaTracker time, Operation<Void> original) { FbHud.draw(g, () -> original.call(gui, g, time)); }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
+index 822d777..215f272 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
+@@ -8,9 +8,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+ 
+-/** Sorteio dos efeitos dos blocos em volta (goteira, tocha, som de agua): sem folga, fica para o quadro seguinte, que nao tem tique. */
++/** Sorteio dos efeitos dos blocos em volta (goteira, tocha, som de agua): sem folga, fica para o quadro seguinte, que nao tem tique; sem folga nenhuma, acontece um tique sim e outro nao. */
+ @Mixin(Minecraft.class)
+ public abstract class LaterDripMixin {
+     @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;animateTick(III)V"))
+-    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { FbPace.later(level, () -> original.call(level, x, y, z)); }
++    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { if (FbPace.spare()) FbPace.later(level, () -> original.call(level, x, y, z)); }
+ }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PunchyArmsMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PunchyArmsMixin.java
+new file mode 100644
+index 0000000..3826778
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PunchyArmsMixin.java
+@@ -0,0 +1,15 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbGraphics;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++/** Com os bracos simples o Punchy responde como se a pessoa o tivesse desligado na tela dele: quem desenha e o jogo. A escolha gravada por ele nao muda. */
++@Pseudo @Mixin(targets = "punchy.config.PunchyConfig", remap = false)
++public abstract class PunchyArmsMixin {
++    @Inject(method = "isModEnabled", at = @At("HEAD"), cancellable = true, require = 0)
++    private static void tpirateswg$simple(CallbackInfoReturnable<Boolean> c) { if (!FbGraphics.on(FbGraphics.Opt.BRACOS)) c.setReturnValue(false); }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java
+new file mode 100644
+index 0000000..da6768b
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ReliefReachMixin.java
+@@ -0,0 +1,14 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbRelief;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import net.minecraft.client.Options;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++
++/** Ultimo degrau do minimo de 30 quadros: o terreno desenhado encurta e a vista ao longe cobre o resto. A opcao da pessoa fica como esta. */
++@Mixin(Options.class)
++public abstract class ReliefReachMixin {
++    @ModifyReturnValue(method = "getEffectiveRenderDistance", at = @At("RETURN"))
++    private int tpirateswg$shorter(int far) { return FbRelief.far(far); }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java
+new file mode 100644
+index 0000000..53f0b78
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/SafeListenersMixin.java
+@@ -0,0 +1,30 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import java.util.ArrayList;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/**
++ * Ha mod que cadastra eventos do Architectury numa linha paralela enquanto o menu ja esta rodando, e a lista mudava no meio da leitura:
++ * o jogo fechava com ConcurrentModificationException. A lista lida nunca muda; quem cadastra poe outra no lugar.
++ */
++@Pseudo @Mixin(targets = "dev.architectury.event.EventFactory$EventImpl", remap = false)
++public abstract class SafeListenersMixin {
++    @Shadow private Object invoker;
++    @Shadow private ArrayList<Object> listeners;
++
++    @Inject(method = "register", at = @At("HEAD"), cancellable = true, require = 0)
++    private void tpirateswg$copy(Object listener, CallbackInfo ci) {
++        synchronized (this) { var l = new ArrayList<>(listeners); l.add(listener); listeners = l; invoker = null; }
++        ci.cancel();
++    }
++    @Inject(method = "unregister", at = @At("HEAD"), cancellable = true, require = 0)
++    private void tpirateswg$drop(Object listener, CallbackInfo ci) {
++        synchronized (this) { var l = new ArrayList<>(listeners); l.remove(listener); listeners = l; invoker = null; }
++        ci.cancel();
++    }
++}
+diff --git a/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.fsh b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.fsh
+new file mode 100644
+index 0000000..509bf85
+--- /dev/null
++++ b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.fsh
+@@ -0,0 +1,6 @@
++#version 150
++
++in vec4 tint;
++out vec4 fragColor;
++
++void main() { fragColor = tint; }
+diff --git a/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.json b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.json
+new file mode 100644
+index 0000000..2a9fa40
+--- /dev/null
++++ b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.json
+@@ -0,0 +1,14 @@
++{
++  "vertex": "tpirateswg:nuvemplana",
++  "fragment": "tpirateswg:nuvemplana",
++  "samplers": [],
++  "uniforms": [
++    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
++    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1] },
++    { "name": "Offset", "type": "float", "count": 3, "values": [0,0,0] },
++    { "name": "Slab", "type": "float", "count": 3, "values": [1,0.1,0.05] },
++    { "name": "Day", "type": "float", "count": 4, "values": [1,1,1,1] },
++    { "name": "Dawn", "type": "float", "count": 4, "values": [0,0,0,0] },
++    { "name": "Haze", "type": "float", "count": 4, "values": [1,1,1,800] }
++  ]
++}
+diff --git a/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.vsh b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.vsh
+new file mode 100644
+index 0000000..7b49a00
+--- /dev/null
++++ b/src/main/resources/assets/tpirateswg/shaders/core/nuvemplana.vsh
+@@ -0,0 +1,26 @@
++#version 150
++
++in vec3 Position;
++in vec4 Color;
++
++uniform mat4 ModelViewMat;
++uniform mat4 ProjMat;
++uniform vec3 Offset;
++uniform vec3 Slab; // profundidade do jogo ate a borda, e a da vista distante dali em diante
++uniform vec4 Day;  // cor da hora, transparencia geral
++uniform vec4 Dawn; // cor do nascer e do por do sol, forca
++uniform vec4 Haze; // cor do horizonte, distancia em que some
++
++out vec4 tint;
++
++// Toda a cor e feita por canto de quadrado: o video so preenche.
++void main() {
++    vec3 rel = Position + Offset;
++    gl_Position = ProjMat * ModelViewMat * vec4(rel, 1.0);
++    if (gl_Position.w > 1.0) gl_Position.z = min(gl_Position.w * Slab.x - Slab.y, gl_Position.w - Slab.z);
++    float d = length(rel.xz) / Haze.a;
++    vec3 color = Day.rgb * mix(vec3(0.95, 0.965, 1.0), vec3(0.42, 0.45, 0.52), Color.g);
++    color = mix(color, Dawn.rgb * 0.95, Dawn.a * 0.45 * (1.0 - 0.6 * Color.g));
++    color = mix(color, Haze.rgb, 0.6 * smoothstep(0.2, 0.95, d));
++    tint = vec4(color, Day.a * 0.86 * (1.0 - smoothstep(0.62, 0.97, d)));
++}
 diff --git a/src/main/resources/tpirateswg.mixins.json b/src/main/resources/tpirateswg.mixins.json
-index 4f13a40..5cf1cad 100644
+index 0c3c14d..c7088b3 100644
 --- a/src/main/resources/tpirateswg.mixins.json
 +++ b/src/main/resources/tpirateswg.mixins.json
-@@ -15,9 +15,11 @@
+@@ -4,6 +4,7 @@
+   "package": "com.com.toin.tpirateswg.tpirateswg.mixin",
+   "compatibilityLevel": "JAVA_21",
+   "mixins": [
++    "SafeListenersMixin",
+     "LateSaveMixin",
+     "LatePlayerMixin",
+     "CarvedChunkMixin",
+@@ -14,9 +15,11 @@
      "PhysicsStepMixin",
      "StepChunkMixin",
      "BackSlotMixin",
@@ -789,7 +1400,7 @@ index 4f13a40..5cf1cad 100644
      "ArrivalTickMixin",
      "ArrivalWaitMixin",
      "ChunkWaitMixin",
-@@ -83,6 +85,7 @@
+@@ -82,10 +85,12 @@
      "SurfaceSequenceMixin"
    ],
    "client": [
@@ -797,3 +1408,20 @@ index 4f13a40..5cf1cad 100644
      "FinaleWorldMixin",
      "BackSlotScreenMixin",
      "MainTargetAccessor",
+     "WorldScaleMixin",
++    "ReliefReachMixin",
+     "GlassRestMixin",
+     "HandDepthMixin",
+     "OutlineRestMixin",
+@@ -97,6 +102,11 @@
+     "LaterDripMixin",
+     "DryHoldMixin",
+     "HotspotReachMixin",
++    "HotspotFishMixin",
++    "HotspotRingMixin",
++    "PunchyArmsMixin",
++    "HudBlendMixin",
++    "HudSheetMixin",
+     "ThinMotesMixin",
+     "SeaReuseMixin",
+     "SeaMarginMixin",

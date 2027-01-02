@@ -146,32 +146,32 @@ mob-spawning:
 
     - category: 'HYBRID_AQUATIC_CEPHALOPOD'
       mobcap: 4
-      spawn-interval: 1
+      spawn-interval: 12
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_CRITTER'
       mobcap: 4
-      spawn-interval: 1
+      spawn-interval: 14
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_CRUSTACEAN'
       mobcap: 4
-      spawn-interval: 1
+      spawn-interval: 16
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_FISH'
       mobcap: 10
-      spawn-interval: 1
+      spawn-interval: 10
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_JELLY'
       mobcap: 4
-      spawn-interval: 1
+      spawn-interval: 18
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_MAMMAL'
       mobcap: 2
-      spawn-interval: 1
+      spawn-interval: 20
       despawn-distance: 128
 
     - category: 'HYBRID_AQUATIC_MINIBOSS'
@@ -186,7 +186,7 @@ mob-spawning:
 
     - category: 'HYBRID_AQUATIC_RIVER_FISH'
       mobcap: 6
-      spawn-interval: 1
+      spawn-interval: 13
       despawn-distance: 64
 
     - category: 'HYBRID_AQUATIC_SHARK'

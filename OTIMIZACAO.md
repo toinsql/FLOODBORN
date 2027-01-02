@@ -42,6 +42,34 @@ Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada.
 | Servidor parado, 60 s voando sobre mapa novo | 12 vezes, pior 11,4 s | nenhuma |
 | Limpeza de memória, pior pausa do Remark | 185 a 265 ms | 7 a 21 ms |
 
+## Segunda rodada: Batata ainda mais leve (02/01/2027)
+
+O mesmo notebook ficou entre 14 e 23 quadros no Batata, em 1280x649. Pelos números do vídeo, quem segurava o jogo era o processador: desenho e servidor do mundo local estavam lentos juntos.
+
+| Parte | Mudança no Batata |
+|---|---|
+| tpirateswg, nuvens | **Quadradas e lisas**, como as do jogo, numa folha só. Seguem o clima do lugar: ar úmido tem mais nuvens, chuva fecha o céu, temporal escurece. Pegam a cor do pôr do sol |
+| tpirateswg, painel | Barra de itens, vida e textos redesenhados 9 vezes por segundo. Opção **Painel do jogo** |
+| tpirateswg, braços | Braços do próprio jogo no lugar dos animados do Punchy. Opção **Braços na primeira pessoa** |
+| tpirateswg, pesca | Ponto de pesca sem peixes de sombra e com anéis mais simples |
+| Sable Seas 0.16.0 | Rebentação simples: menos pontos, sem areia molhada, malha guardada por até 0,125 s. Menos fitas de vento |
+| Sable Seas 0.16.0 | Servidor confere a costa em volta do jogador em menos mapas por tique. Vale para todos |
+| ServerCore | Bichos do mar tentam nascer uma vez a cada 10 a 20 tiques, não em todo tique. O limite deles não mudou. Vale para todos |
+
+Quem está no Batata recebe tudo ao atualizar. Quem mexeu nas opções do jogo recebe só as mudanças do Batata do mod. Leve, Médio e Bonito continuam com a mesma aparência.
+
+**Relatório de desempenho.** Abaixo de 30 quadros por uns 15 s, o jogo grava em `floodborn/desempenho.txt` o que está ocupando o processador. Fica só no PC da pessoa.
+
+Mesma cena, praia à noite, processador limitado a 1,5 núcleo, **sem desenhar na tela**, uma rodada de cada. Não valem como quadros do notebook.
+
+| Medida | Publicada | Nova |
+|---|---|---|
+| Trabalho do desenho por quadro | 4,94 ms | 2,85 ms |
+| Quadros | 135 | 218 |
+| Servidor por tique | 18,5 ms | 19,0 ms |
+
+O servidor não ficou mais rápido nessa cena.
+
 ## O que falta provar
 
 - Quadros por segundo no notebook de verdade. Aqui não há placa Intel.
@@ -50,4 +78,4 @@ Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada.
 
 ## Código
 
-Os JARs saíram de `codigo/tpirateswg-minimo30.patch` (sobre `e48d3c1`) e `codigo/sable-seas-0.15.0.patch` (sobre `b9d5e40`). O `tpirateswg` leva também a pasta `smp-structures`, igual à do JAR publicado.
+Os JARs saíram de `codigo/tpirateswg-minimo30.patch` (sobre `e48d3c1`) e `codigo/sable-seas-0.16.0.patch` (sobre `b9d5e40`). O `tpirateswg` leva também a pasta `smp-structures`, igual à do JAR publicado.
