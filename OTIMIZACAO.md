@@ -115,6 +115,13 @@ A primeira versão do adiantamento de classes travou uma abertura. Foi refeita, 
 
 Uma parte da diferença entre Médio e Leve não tem como sair: é o terreno entre 6 e 8 mapas de distância.
 
+## Conserto: nuvens (02/01/2027)
+
+- O **Mínimo de 30 quadros** trocava as nuvens pelas quadradas quando o jogo ficava lento, mesmo com a forma em Completa. Agora ele nunca mexe nas nuvens.
+- O **Médio** volta às nuvens completas, com volume e véu, como antes de 01/01. Bonito continua igual.
+- **Leve e Batata** usam as quadradas e lisas, que seguem o clima do lugar.
+- Quem já estava no Médio ou no Leve recebe isso ao atualizar. Quem escolheu outra forma de nuvem continua com a dela.
+
 ## O que falta provar
 
 - Quadros por segundo e tempo de abertura no notebook de verdade. Aqui não há placa Intel.
