@@ -545,7 +545,7 @@ index 0000000..0c38061
 +    }
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
-index 6abed99..3222cfa 100644
+index 6abed99..692b287 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 @@ -34,7 +34,7 @@ public final class FbGraphics {
@@ -553,7 +553,7 @@ index 6abed99..3222cfa 100644
      public enum Opt {
          NUVENS("Nuvens", "Até onde as nuvens do mod aparecem. Perto é mais leve.", 1, 1, 2, 3, "Desligadas", "Perto", "Médias", "Longe"),
 -        VOLUME("Forma das nuvens", "Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 1, 2, 2, "Simples", "Sem véu", "Completa"),
-+        VOLUME("Forma das nuvens", "Quadradas são lisas como as do jogo, no lugar e na cor do clima: as mais leves. Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 2, 2, 3, "Quadradas", "Simples", "Sem véu", "Completa"),
++        VOLUME("Forma das nuvens", "Quadradas são lisas como as do jogo, no lugar e na cor do clima: as mais leves. Simples usa blocos maiores cedo e tira o véu das bordas.", 0, 0, 3, 3, "Quadradas", "Simples", "Sem véu", "Completa"),
          VISTA("Vista ao longe", "Qualidade das ilhas, do mar e dos marcos além da distância de visão do jogo. Batata: formas simples e alcance curto. Baixa: mata simplificada. Média: vegetação completa. Alta: ladeiras e copas quase como as de verdade. Desligada tira tudo.", 1, 2, 3, 4, "Desligada", "Batata", "Baixa", "Média", "Alta"),
          AURORA("Aurora boreal", "Força das luzes no céu à noite. O evento acontece do mesmo jeito.", 2, 2, 2, 2, "Desligada", "Fraca", "Normal", "Forte"),
          CADENTES("Estrelas cadentes", "Riscos no céu nas noites de chuva de estrelas. A que cai no mundo sempre aparece.", 1, 1, 2, 2, "Desligadas", "Poucas", "Todas"),
@@ -564,7 +564,7 @@ index 6abed99..3222cfa 100644
 +        PAINEL("Painel do jogo", "Barra de itens, vida, bússola e textos. Suave refaz um quadro sim e outro não quando o jogo pesa, sem diferença para o olho. Aliviado refaz nove vezes por segundo. A mira é sempre na hora.", 0, 1, 1, 2, "Aliviado", "Suave", "A cada quadro"),
 +        BRACOS("Braços na primeira pessoa", "Animados são os braços do Punchy, com balanço, física e poses próprias. Simples são os do jogo, mais leves.", 0, 1, 1, 1, "Simples", "Animados"),
          GUARDA("Guarda dos 60 quadros", "Quando o jogo pesa, espalha o trabalho do mar, das velas e das partículas entre os quadros. Com folga não muda nada.", 1, 1, 1, 1, "Desligada", "Ligada"),
-+        MINIMO("Mínimo de 30 quadros", "Se nem assim o jogo chega a 30 quadros, diminui por um tempo nuvens, vista ao longe, mar e, por último, a distância de visão. Com folga tudo volta sozinho.", 1, 1, 1, 1, "Desligado", "Ligado"),
++        MINIMO("Mínimo de 30 quadros", "Se nem assim o jogo chega a 30 quadros, diminui por um tempo chuva, vista ao longe, mar e, por último, a distância de visão. Com folga tudo volta sozinho.", 1, 1, 1, 1, "Desligado", "Ligado"),
          RESOLUCAO("Resolução do mundo", "Automática desenha o mundo um pouco menor só enquanto o vídeo não dá conta. Letras e menus ficam sempre nítidos.", 0, 0, 0, 0, "Automática", "Sempre cheia");
  
          final String title, tip;
@@ -820,7 +820,7 @@ index 9370a39..f50d11c 100644
          if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.startsWith("net.minecraft.") || c.startsWith("com.mojang.") || c.startsWith("org.lwjgl.") || c.startsWith("it.unimi") || c.startsWith("net.neoforged") || c.startsWith("com.google") || c.startsWith("org.joml") || c.startsWith("io.netty") || c.startsWith("cpw.") || c.startsWith("org.apache") || c.startsWith("com.llamalad7") || c.startsWith("org.spongepowered")) return null;
          var p = c.split("\\."); return String.join(".", java.util.Arrays.copyOf(p, Math.min(p.length - 1, 4)));
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
-index f5d072c..e134222 100644
+index f5d072c..30ed863 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
 @@ -18,21 +18,27 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
@@ -848,8 +848,8 @@ index f5d072c..e134222 100644
      private static Kind mine;
 -    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas. */
 -    private static final int EDITION = 2;
-+    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas; na 2 o Medio via 10 chunks e nao cabia em video integrado; na 3 o Batata tinha nuvem de volume. */
-+    private static final int EDITION = 4;
++    /** Versao dos conjuntos que ja valeu nesta pasta. Na 1 o nivel antigo do mar passava por cima dos perfis do Sable Seas; na 2 o Medio via 10 chunks e nao cabia em video integrado; na 3 o Batata tinha nuvem de volume; na 4 o Medio tinha perdido o veu das nuvens e o Leve ainda tinha volume. */
++    private static final int EDITION = 5;
 +    private static int was = EDITION;
      private static boolean stale;
 +    /** Igual em todos os conjuntos: trocar este numero faz o jogo ler todas as texturas de novo, e as copias pequenas ate aliviam o video. */
@@ -881,17 +881,19 @@ index f5d072c..e134222 100644
          if (!fresh && !stale || mc.getOverlay() != null || mc.screen == null) return;
          if (fresh) apply(fit()); else renew(mc);
          fresh = stale = false;
-@@ -58,14 +68,29 @@ public final class FbProfile {
+@@ -58,14 +68,31 @@ public final class FbProfile {
      /** Quem ja tinha um conjunto recebe o mar certo dele. So passa ao Batata o PC que e dele e que nunca mexeu nas opcoes do Leve. */
      private static void renew(Minecraft mc) {
          var o = mc.options; var k = Kind.LEVE;
++        // So muda a nuvem de quem ainda tem a que o conjunto escreveu.
++        if ((mine == Kind.MEDIO || mine == Kind.LEVE) && FbGraphics.Opt.VOLUME.value == 2) { FbGraphics.set("VOLUME", mine == Kind.MEDIO ? 3 : 0); FbGraphics.save(); }
 +        // O Medio ficou mais leve. So muda quem nunca mexeu nas opcoes que ele escreveu.
 +        if (was < 3 && mine == Kind.MEDIO && o.renderDistance().get() == 10 && o.simulationDistance().get() == 6 && o.biomeBlendRadius().get() == 2 && o.particles().get() == ParticleStatus.ALL) {
 +            apply(Kind.MEDIO);
 +            net.minecraft.client.gui.components.toasts.SystemToast.add(mc.getToasts(), net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId.PERIODIC_NOTIFICATION, Component.literal("Desempenho: Médio"), Component.literal("Ficou mais leve. Troque em Opções."));
 +            return;
 +        }
-+        if (mine == Kind.BATATA) {
++        if (mine == Kind.BATATA && was < 4) {
 +            // So reescreve tudo para quem nunca mexeu; nos outros entram apenas as nuvens quadradas.
 +            var b = Kind.BATATA;
 +            if (o.renderDistance().get() == b.far && o.simulationDistance().get() == b.live && o.biomeBlendRadius().get() == b.blend && o.particles().get() == b.dust) apply(b);
@@ -913,7 +915,7 @@ index f5d072c..e134222 100644
          catch (ReflectiveOperationException | RuntimeException | LinkageError t) { com.mojang.logging.LogUtils.getLogger().warn("Nivel do mar: {}", t.toString()); }
          write();
      }
-@@ -89,18 +114,21 @@ public final class FbProfile {
+@@ -89,18 +116,21 @@ public final class FbProfile {
  
      static void apply(Kind k) {
          var mc = Minecraft.getInstance(); var o = mc.options;
@@ -940,7 +942,7 @@ index f5d072c..e134222 100644
      }
  
      private static void write() {
-@@ -117,12 +145,14 @@ public final class FbProfile {
+@@ -117,12 +147,14 @@ public final class FbProfile {
          } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { com.mojang.logging.LogUtils.getLogger().warn("Shader fica como esta: {}", e.toString()); }
      }
  
@@ -959,10 +961,10 @@ index f5d072c..e134222 100644
  }
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
 new file mode 100644
-index 0000000..4048135
+index 0000000..572042c
 --- /dev/null
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,82 @@
 +package com.com.toin.tpirateswg.tpirateswg;
 +
 +import com.com.toin.tpirateswg.tpirateswg.FbGraphics.Opt;
@@ -973,6 +975,7 @@ index 0000000..4048135
 +
 +/**
 + * Minimo de 30 quadros: se nem a Guarda nem a resolucao do mundo bastam, tira por um tempo o que mais pesa e menos se nota, um degrau de cada vez.
++ * As nuvens ficam de fora: elas tomam o ceu inteiro e a troca se nota na hora. Nuvem quadrada so no conjunto ou na opcao que a pede.
 + * Nada e gravado e a escolha da pessoa nao muda; com folga os degraus voltam sozinhos.
 + */
 +public final class FbRelief {
@@ -1024,9 +1027,9 @@ index 0000000..4048135
 +        boolean down = to < step;
 +        step = to;
 +        FbGraphics.uncap();
-+        if (step > 0) { cap(Opt.VOLUME, 1); cap(Opt.CHUVA, 0); cap(Opt.MAR, 1); cap(Opt.FUMACA, 0); cap(Opt.CADENTES, 1); cap(Opt.AURORA, 1); cap(Opt.PEDACOS, 1); cap(Opt.PEGADAS, 0); }
-+        if (step > 1) { cap(Opt.NUVENS, 1); cap(Opt.VISTA, 2); }
-+        if (step > 2) { cap(Opt.VISTA, 1); cap(Opt.VOLUME, 0); cap(Opt.PAINEL, 0); }
++        if (step > 0) { cap(Opt.CHUVA, 0); cap(Opt.MAR, 1); cap(Opt.FUMACA, 0); cap(Opt.CADENTES, 1); cap(Opt.AURORA, 1); cap(Opt.PEDACOS, 1); cap(Opt.PEGADAS, 0); }
++        if (step > 1) cap(Opt.VISTA, 2);
++        if (step > 2) { cap(Opt.VISTA, 1); cap(Opt.PAINEL, 0); }
 +        sea(Math.min(step, 3));
 +        com.mojang.logging.LogUtils.getLogger().info("Minimo de 30 quadros: {} degrau {} de {}", down ? "volta ao" : "desce ao", step, TOP);
 +    }
