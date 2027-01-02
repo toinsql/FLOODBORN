@@ -70,12 +70,57 @@ Mesma cena, praia à noite, processador limitado a 1,5 núcleo, **sem desenhar n
 
 O servidor não ficou mais rápido nessa cena.
 
+## Terceira rodada: abertura, troca de qualidade e Médio (02/01/2027)
+
+### Abertura
+
+| Parte | Mudança |
+|---|---|
+| `floodborn-largada` (mod novo, só no computador do jogador) | Antes de o carregador começar, deixa mais leves três contas que ele repetia milhares de vezes |
+| tpirateswg, classes | Um núcleo que ficava parado abre antes as classes que a abertura vai pedir |
+| tpirateswg, modelos | Modelos dos blocos montados em vários núcleos. As 547.374 peças conferidas saíram iguais às de antes |
+| tpirateswg, limpezas | Não refaz na abertura duas economias de memória do FerriteCore e do ModernFix. A do tpirateswg faz a mesma coisa depois |
+
+A ideia veio da descrição pública do [SwiftBoot](https://www.curseforge.com/minecraft/mc-mods/swiftboot). O código é nosso, e o mod dele não entrou no pacote.
+
+Desligar para comparar: `-Dfloodborn.semLargada=true` e `-Dtpirateswg.semAquecer=true`.
+
+### Troca de qualidade
+
+O jogo recarregava tudo porque cada qualidade pedia um tamanho de textura de longe (`mipmap`). Agora todas usam o mesmo, e as figuras do mar trocam sozinhas. Entre Leve e Médio só o terreno é refeito, por causa das folhas, com o jogo andando.
+
+### Médio
+
+| Parte | Mudança |
+|---|---|
+| Painel do jogo | Com quadro acima de 9 ms, barra de itens, vida e textos são redesenhados de 20 a 35 vezes por segundo. Mira e efeitos de tela continuam a cada quadro |
+| Copas das árvores | Não desenha a face entre duas folhas quando as duas estão cercadas por todos os lados |
+| Rebentação | No Médio e no Leve, a malha pode se repetir por um quadro a partir de 11 ms |
+
+Distância, resolução, mar, nuvens, sombras e folhas ficaram como estavam.
+
+### Medidas
+
+Máquina de 4 núcleos, sem placa de vídeo. Cada linha é uma rodada, salvo onde diz.
+
+| Medida | Publicada | Nova |
+|---|---|---|
+| Abertura, até as figuras dos blocos ficarem prontas | 88 e 94 s | 70 a 76 s, em nove aberturas |
+| Troca de qualidade | mais de 27 s, com o jogo recarregando | 0,03 a 0,13 s, sem recarregar |
+| Médio no navio, processador por quadro, 4 trechos | 12,4 a 12,8 ms | 10,0 a 11,7 ms |
+
+No navio foi sem desenhar na tela: mostra só o processador. Na praia o jogo ainda estava aquecendo e as duas versões ficaram misturadas, então não conta. As fotos do Médio antes e depois ficaram iguais, fora chuva, onda e nuvem em movimento. Nenhum erro novo no registro do jogo.
+
+A primeira versão do adiantamento de classes travou uma abertura. Foi refeita, e as nove aberturas da tabela são com ela corrigida, três no modo de duas linhas que o notebook usa.
+
+Uma parte da diferença entre Médio e Leve não tem como sair: é o terreno entre 6 e 8 mapas de distância.
+
 ## O que falta provar
 
-- Quadros por segundo no notebook de verdade. Aqui não há placa Intel.
+- Quadros por segundo e tempo de abertura no notebook de verdade. Aqui não há placa Intel.
 - Teleporte muito longe: em seis, ainda houve uma parada de 4,8 s.
 - Batalha, navio grande e servidor com muita gente, com esta versão.
 
 ## Código
 
-Os JARs saíram de `codigo/tpirateswg-minimo30.patch` (sobre `e48d3c1`) e `codigo/sable-seas-0.16.0.patch` (sobre `b9d5e40`). O `tpirateswg` leva também a pasta `smp-structures`, igual à do JAR publicado.
+Os JARs saíram de `codigo/tpirateswg-minimo30.patch` (sobre `e48d3c1`, mais a lista `tpirateswg_abertura.txt` do ramo `claude/kind-heisenberg-r19j1n` de lá) e `codigo/sable-seas-0.16.1.patch` (sobre `b9d5e40`). A `floodborn-largada` sai de `python3 largada/montar.py`. O `tpirateswg` leva também a pasta `smp-structures`, igual à do JAR publicado.

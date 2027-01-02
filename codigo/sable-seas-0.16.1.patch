@@ -1,5 +1,5 @@
 diff --git a/gradle.properties b/gradle.properties
-index c0eba00..4fd8f9e 100644
+index c0eba00..dab8b0d 100644
 --- a/gradle.properties
 +++ b/gradle.properties
 @@ -6,7 +6,7 @@ neo_version=21.1.244
@@ -7,28 +7,42 @@ index c0eba00..4fd8f9e 100644
  mod_name=Toin Pirate Sable Seas
  mod_license=MIT
 -mod_version=0.14.0
-+mod_version=0.16.0
++mod_version=0.16.1
  mod_group_id=com.toin.piratesableseas
  mod_authors=Toin
  mod_description=Production-grade, zero-network-overhead ocean wave physics and rendering mod for Minecraft NeoForge 1.21.1.
 diff --git a/src/main/java/com/toin/piratesableseas/client/Quality.java b/src/main/java/com/toin/piratesableseas/client/Quality.java
-index fb41792..9b81746 100644
+index fb41792..75e8394 100644
 --- a/src/main/java/com/toin/piratesableseas/client/Quality.java
 +++ b/src/main/java/com/toin/piratesableseas/client/Quality.java
-@@ -68,7 +68,8 @@ public final class Quality {
+@@ -59,7 +59,7 @@ public final class Quality {
+                 .defineInRange("corda_volume", OFF, OFF, 64);
+         cloth = b.comment("Quadrados no pano da vela de perto: 8, 12, 16 ou 24.").defineInRange("vela", OFF, OFF, 24);
+         drops = b.comment("Quantidade de borrifo, névoa e respingo, em porcento.").defineInRange("borrifo", OFF, OFF, 100);
+-        looks = b.comment("Texturas do mod: 1 inteiras, 2 pela metade, 4 um quarto. Vale depois de recarregar os recursos (F3+T).")
++        looks = b.comment("Texturas do mod: 1 inteiras, 2 pela metade, 4 um quarto. Vale na hora.")
+                 .defineInRange("texturas", OFF, OFF, 4);
+         windows = b.comment("Vista limpa através das janelas do navio debaixo da água: 1 liga, 0 desliga.").defineInRange("janelas", OFF, OFF, 1);
+         small = b.comment("Até quantos blocos aparecem as peças pequenas do convés (canhão e leme de navio NPC, sino, bomba).")
+@@ -68,7 +68,10 @@ public final class Quality {
          SPEC = b.build();
      }
  
 -    private static volatile Profile now = PRETTY;
 +    private static volatile Profile now = PRETTY, chosen = PRETTY;
 +    private static int relief;
++    /** The first full load of the game is over: from here on a new size of picture has to be read again on its own. */
++    private static boolean drawing;
      /** Test machines draw without a card, so they say which look they want here. */
      private static Choice found, forced = named(System.getenv("SABLESEAS_PERFIL"));
      private static String why = "";
-@@ -76,6 +77,23 @@ public final class Quality {
+@@ -76,6 +79,28 @@ public final class Quality {
      private Quality() {}
  
      public static Profile now() { return now; }
++    static void drawing() { drawing = true; }
++    /** Pictures change size by themselves, so whoever changes the settings has nothing to reload. */
++    public static boolean redraws() { return true; }
 +    /** What the player asked for, before any relief. */
 +    public static Profile chosen() { return chosen; }
 +    /** Draws less for a while, from 0 (as chosen) to 3, without touching the settings. Another mod may call this when the machine cannot keep up. */
@@ -39,17 +53,19 @@ index fb41792..9b81746 100644
 +        refresh();
 +    }
 +    private static void take(Profile p) {
++        int before = chosen.looks;
 +        chosen = p;
 +        int r = relief;
 +        if (r > 0) p = new Profile(r == 1 || p.sea == GraphicsPreset.CUSTOM || p.sea == GraphicsPreset.LOW ? p.sea : r > 2 ? GraphicsPreset.LOW : GraphicsPreset.MEDIUM,
 +                r > 1 ? Math.max(2, p.seaTicks) : p.seaTicks, Math.min(p.ropeMotion, r > 1 ? 5 : 10), Math.min(p.ropeRound, r > 1 ? 0 : 4),
 +                p.cloth, Math.min(p.surf, r > 2 ? 32 : r > 1 ? 48 : 64), p.drops * (r > 1 ? .4 : .6), p.looks, p.windows && r < 3, Math.min(p.small, r > 1 ? 32 : 64));
 +        now = p;
++        if (before != p.looks && drawing) SableSeasClient.redrawPictures();
 +    }
      /** What AUTO came to on this machine, and why. */
      public static String reason() { return why; }
      public static Choice picked() {
-@@ -104,13 +122,13 @@ public final class Quality {
+@@ -104,13 +129,13 @@ public final class Quality {
              case ULTRA -> BEST;
              default -> PRETTY;
          };
@@ -66,11 +82,40 @@ index fb41792..9b81746 100644
      }
      private static int or(ModConfigSpec.IntValue value, int otherwise) { return value.get() == OFF ? otherwise : value.get(); }
      static int cells(int n) { return n >= 24 ? 24 : n >= 16 ? 16 : n >= 12 ? 12 : 8; }
+diff --git a/src/main/java/com/toin/piratesableseas/client/SableSeasClient.java b/src/main/java/com/toin/piratesableseas/client/SableSeasClient.java
+index b3fe78d..86222bd 100644
+--- a/src/main/java/com/toin/piratesableseas/client/SableSeasClient.java
++++ b/src/main/java/com/toin/piratesableseas/client/SableSeasClient.java
+@@ -110,6 +110,7 @@ public class SableSeasClient {
+                     net.minecraft.client.Minecraft.getInstance().execute(com.toin.piratesableseas.navigation.RigRenderer::reload);
+                     if (com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread()) WaveImpactRenderer.releaseTextures();
+                     else com.mojang.blaze3d.systems.RenderSystem.recordRenderCall(WaveImpactRenderer::releaseTextures);
++                    Quality.drawing();
+                 }));
+         NeoForge.EVENT_BUS.addListener(SableSeasClient::onComputeFogColor);
+         NeoForge.EVENT_BUS.addListener(SableSeasClient::onAnchorImpactCamera);
+@@ -133,6 +134,16 @@ public class SableSeasClient {
+         if (event.getConfig().getSpec() == Quality.SPEC || event.getConfig().getSpec() == com.toin.piratesableseas.SableSeasConfig.CLIENT_SPEC) Quality.refresh();
+     }
+ 
++    /** Only the pictures whose size follows the profile. A full reload of the game for these took longer than opening a world. */
++    static void redrawPictures() {
++        net.minecraft.client.Minecraft.getInstance().execute(() -> {
++            com.toin.piratesableseas.navigation.RigRenderer.reload();
++            OceanFoamRenderType.releaseShaderResources();
++            WaveImpactRenderer.releaseTextures();
++            com.toin.piratesableseas.client.giants.GiantClient.reloadPictures();
++        });
++    }
++
+     private static void clearFloodEffects() {
+         DeckCinema.clear();
+         LavaMask.clear();
 diff --git a/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java b/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
-index e63f166..f4c2792 100644
+index e63f166..a04d5ad 100644
 --- a/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
 +++ b/src/main/java/com/toin/piratesableseas/client/SurfRenderer.java
-@@ -124,6 +124,66 @@ final class SurfRenderer {
+@@ -124,6 +124,69 @@ final class SurfRenderer {
          }
      }
  
@@ -103,8 +148,11 @@ index e63f166..f4c2792 100644
 +        }
 +    }
 +    private static final Kept SKIN = new Kept(), FLAT = new Kept();
-+    /** Building and sending the whole surf is a cost of every frame. Below some sixty frames a second one mesh serves two or three of them. */
-+    private static final float TIRED = 17.6f;
++    /**
++     * Building and sending the whole surf is a cost of every frame. Below some sixty frames a second one mesh serves two or three of them. The
++     * lighter profiles start at some ninety: a wave built thirty or more times a second and seen from the right place looks the same.
++     */
++    private static float tiredAt() { return Quality.chosen().surf() <= 96 ? 11 : 17.6f; }
 +    private static boolean tired, keeping, again;
 +    private static int repeats;
 +    private static long lastFrame, builtAt;
@@ -116,7 +164,7 @@ index e63f166..f4c2792 100644
 +        float ms = (now - lastFrame) / 1e6f;
 +        lastFrame = now;
 +        if (ms > 0 && ms < 400) mean += (ms - mean) * Math.min(0.4f, ms / 500);
-+        tired = SurfConfig.plain() || mean > (tired ? TIRED - 1.5f : TIRED);
++        tired = SurfConfig.plain() || mean > (tired ? tiredAt() - 1.5f : tiredAt());
 +    }
 +
 +    private static boolean serves(net.minecraft.client.Camera camera) {
@@ -137,7 +185,7 @@ index e63f166..f4c2792 100644
      static void render(RenderLevelStageEvent event) {
          if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL) {
              flushSkin();
-@@ -150,29 +210,58 @@ final class SurfRenderer {
+@@ -150,29 +213,58 @@ final class SurfRenderer {
          }
          if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES || IrisCompat.isShadowPass()) return;
          late = false;
@@ -204,7 +252,7 @@ index e63f166..f4c2792 100644
          MESHER.build(SurfWorld.FIELD, TRAIN, camX, camY, camZ, SurfConfig.distance(), sea, SEA, HIDDEN);
  
          var hulls = HullInteriorQuery.renderHulls(level, partial);
-@@ -194,7 +283,8 @@ final class SurfRenderer {
+@@ -194,7 +286,8 @@ final class SurfRenderer {
              } else {
                  skin(buffers().getBuffer(OceanWaterRenderType.get()), pose, hulls, -1);
                  long filled = System.nanoTime();
@@ -214,7 +262,7 @@ index e63f166..f4c2792 100644
                  sent = System.nanoTime() - filled;
              }
          }
-@@ -457,7 +547,9 @@ final class SurfRenderer {
+@@ -457,7 +550,9 @@ final class SurfRenderer {
          float time = (float) (TRAIN.seconds % 1000);
          foamShader.safeGetUniform("SurfTime").set(time);
          foamShader.safeGetUniform("NightGlow").set(glow);
@@ -225,6 +273,31 @@ index e63f166..f4c2792 100644
          if (SurfConfig.wetGround()) shore(time);
      }
  
+diff --git a/src/main/java/com/toin/piratesableseas/client/giants/GiantClient.java b/src/main/java/com/toin/piratesableseas/client/giants/GiantClient.java
+index c829575..2cbf58a 100644
+--- a/src/main/java/com/toin/piratesableseas/client/giants/GiantClient.java
++++ b/src/main/java/com/toin/piratesableseas/client/giants/GiantClient.java
+@@ -15,6 +15,7 @@ import net.neoforged.neoforge.event.level.LevelEvent;
+ public final class GiantClient {
+     static ShaderInstance body,fx;
+     private GiantClient() {}
++    public static void reloadPictures() { GiantRenderer.drop(); }
+ 
+     public static void init(IEventBus mod) {
+         GiantHooks.me=()->Minecraft.getInstance().player;
+diff --git a/src/main/java/com/toin/piratesableseas/client/giants/GiantRenderer.java b/src/main/java/com/toin/piratesableseas/client/giants/GiantRenderer.java
+index 6fb762b..5d56498 100644
+--- a/src/main/java/com/toin/piratesableseas/client/giants/GiantRenderer.java
++++ b/src/main/java/com/toin/piratesableseas/client/giants/GiantRenderer.java
+@@ -45,6 +45,8 @@ public final class GiantRenderer extends EntityRenderer<Giant> {
+             return at;
+         });
+     }
++    /** They come back in the new size the next time a body is drawn. */
++    static void drop() { TEXTURES.values().forEach(Minecraft.getInstance().getTextureManager()::release); TEXTURES.clear(); }
+     /** Pixel art up close, but with smaller copies for the distance, or a far body would crawl with noise. */
+     private static final class Skin extends SimpleTexture {
+         Skin(ResourceLocation at) { super(at); }
 diff --git a/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java b/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java
 index 615f284..baacda7 100644
 --- a/src/main/java/com/toin/piratesableseas/navigation/WindTrails.java

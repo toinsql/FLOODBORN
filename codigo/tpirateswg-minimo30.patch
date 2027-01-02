@@ -1,3 +1,216 @@
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbBake.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbBake.java
+new file mode 100644
+index 0000000..41f6433
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbBake.java
+@@ -0,0 +1,157 @@
++package com.com.toin.tpirateswg.tpirateswg;
++
++import java.util.ArrayList;
++import java.util.Arrays;
++import java.util.HashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.concurrent.atomic.AtomicInteger;
++import java.util.concurrent.atomic.AtomicReference;
++import java.util.function.BiConsumer;
++import net.minecraft.client.renderer.block.model.BlockModel;
++import net.minecraft.client.renderer.block.model.MultiVariant;
++import net.minecraft.client.renderer.block.model.multipart.MultiPart;
++import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
++import net.minecraft.client.renderer.texture.TextureAtlasSprite;
++import net.minecraft.client.resources.model.BakedModel;
++import net.minecraft.client.resources.model.Material;
++import net.minecraft.client.resources.model.ModelBakery;
++import net.minecraft.client.resources.model.ModelResourceLocation;
++import net.minecraft.client.resources.model.SimpleBakedModel;
++import net.minecraft.client.resources.model.UnbakedModel;
++import net.minecraft.core.Direction;
++import net.minecraft.resources.ResourceLocation;
++import net.minecraft.util.RandomSource;
++
++/**
++ * Monta os modelos de blocos e itens em varias linhas do processador. O jogo monta um por um, e na abertura todo o resto fica esperando.
++ * So entram os tipos do proprio Minecraft: o que passa por geometria especial de algum mod continua em fila, na linha de sempre, depois destes.
++ * -Dtpirateswg.modelosEmFila=true volta ao jeito do jogo.
++ */
++public final class FbBake {
++    private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
++    private static final boolean OFF = Boolean.getBoolean("tpirateswg.modelosEmFila");
++    /** Para os testes: monta tudo de novo em fila e compara face por face. */
++    public static final boolean CHECK = Boolean.getBoolean("tpirateswg.confereModelos");
++
++    private FbBake() {}
++
++    public static int hands() { return OFF ? 1 : Math.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 6); }
++
++    /** Separa o que e so do Minecraft. Devolve grupos com os estados do mesmo bloco juntos, e poe em `others` o que fica em fila. */
++    public static List<List<Map.Entry<ModelResourceLocation, UnbakedModel>>> plain(Map<ModelResourceLocation, UnbakedModel> top, Map<ResourceLocation, UnbakedModel> raw, Map<ModelResourceLocation, UnbakedModel> others) {
++        var known = new java.util.IdentityHashMap<UnbakedModel, Boolean>();
++        var groups = new HashMap<ResourceLocation, List<Map.Entry<ModelResourceLocation, UnbakedModel>>>();
++        for (var e : top.entrySet()) {
++            if (plain(e.getValue(), raw, known)) groups.computeIfAbsent(e.getKey().id(), k -> new ArrayList<>()).add(e);
++            else others.put(e.getKey(), e.getValue());
++        }
++        return new ArrayList<>(groups.values());
++    }
++
++    private static boolean plain(UnbakedModel m, Map<ResourceLocation, UnbakedModel> raw, java.util.IdentityHashMap<UnbakedModel, Boolean> known) {
++        if (m == null) return false;
++        var before = known.get(m);
++        if (before != null) return before;
++        // Um modelo que aponta para ele mesmo nao prende a conta; a resposta certa entra logo abaixo.
++        known.put(m, true);
++        boolean good = false;
++        if (m.getClass() == MultiVariant.class) {
++            good = true;
++            for (var v : ((MultiVariant) m).getVariants()) if (!plain(raw.get(v.getModelLocation()), raw, known)) { good = false; break; }
++        } else if (m.getClass() == MultiPart.class) {
++            good = true;
++            for (var s : ((MultiPart) m).getSelectors()) if (!plain(s.getVariant(), raw, known)) { good = false; break; }
++        } else if (m.getClass() == BlockModel.class) {
++            good = true;
++            for (var b = (BlockModel) m; b != null; b = b.parent) if (b.getClass() != BlockModel.class || b.customData.hasCustomGeometry()) { good = false; break; }
++            if (good) for (var o : ((BlockModel) m).getOverrides()) if (!plain(raw.get(o.getModel()), raw, known)) { good = false; break; }
++        }
++        known.put(m, good);
++        return good;
++    }
++
++    /** Devolve falso se alguma linha quebrou: quem chamou refaz tudo do jeito do jogo. */
++    public static boolean run(List<List<Map.Entry<ModelResourceLocation, UnbakedModel>>> groups, BiConsumer<ModelResourceLocation, UnbakedModel> one, Map<ModelResourceLocation, BakedModel> done) {
++        var next = new AtomicInteger(); var broken = new AtomicReference<Throwable>();
++        Runnable work = () -> {
++            try { for (int i; broken.get() == null && (i = next.getAndIncrement()) < groups.size(); ) group(groups.get(i), one, done); }
++            catch (Throwable t) { broken.compareAndSet(null, t); }
++            finally { SEEN.remove(); }
++        };
++        var all = new ArrayList<Thread>(); var loader = Thread.currentThread().getContextClassLoader();
++        for (int i = 1; i < hands(); i++) { var t = new Thread(work, "Modelos-" + i); t.setDaemon(true); t.setContextClassLoader(loader); t.start(); all.add(t); }
++        work.run();
++        boolean stop = false;
++        for (var t : all) while (true) try { t.join(); break; } catch (InterruptedException e) { stop = true; }
++        if (stop) Thread.currentThread().interrupt();
++        if (broken.get() == null) return true;
++        LOG.warn("Modelos voltam a ser montados em fila", broken.get());
++        return false;
++    }
++
++    /** Estados do mesmo bloco costumam apontar para o mesmo modelo cru: o pronto sai uma vez e serve a todos. Com o FerriteCore ja terminava assim, mas depois de montar cada um. */
++    private static void group(List<Map.Entry<ModelResourceLocation, UnbakedModel>> group, BiConsumer<ModelResourceLocation, UnbakedModel> one, Map<ModelResourceLocation, BakedModel> done) {
++        var first = group.size() < 2 ? null : new java.util.IdentityHashMap<UnbakedModel, ModelResourceLocation>();
++        for (var e : group) {
++            var same = first == null || !shared(e.getValue()) ? null : first.putIfAbsent(e.getValue(), e.getKey());
++            var ready = same == null ? null : done.get(same);
++            if (ready == null) one.accept(e.getKey(), e.getValue()); else done.put(e.getKey(), ready);
++        }
++    }
++
++    /** Modelo de estado de bloco, que o jogo entrega igual para varios estados. */
++    public static boolean shared(UnbakedModel m) { return m.getClass() == MultiPart.class || m.getClass() == MultiVariant.class; }
++
++    private static final ThreadLocal<Map<Material, TextureAtlasSprite>> SEEN = ThreadLocal.withInitial(HashMap::new);
++
++    /** O jogo anota as texturas que faltam numa lista que so aceita uma linha por vez; as que existem cada linha guarda para si. */
++    public static ModelBakery.TextureGetter shared(ModelBakery.TextureGetter from) {
++        return (model, material) -> {
++            var seen = SEEN.get(); var known = seen.get(material);
++            if (known != null) return known;
++            TextureAtlasSprite s;
++            synchronized (from) { s = from.get(model, material); }
++            if (s != null && !s.contents().name().equals(MissingTextureAtlasSprite.getLocation())) seen.put(material, s);
++            return s;
++        };
++    }
++    public static void forget() { SEEN.remove(); }
++
++    public static void told(int plain, int others, long began) { LOG.info("Modelos: {} em {} linhas e {} em fila, {} ms", plain, hands(), others, (System.nanoTime() - began) / 1_000_000); }
++
++    // ---- Prova -----------------------------------------------------------------------------------------------------
++
++    public static <K> void compare(String name, Map<K, BakedModel> fast, Map<K, BakedModel> slow) {
++        int same = 0, off = 0, faces = 0; var wrong = new ArrayList<String>();
++        for (var e : slow.entrySet()) {
++            var a = fast.get(e.getKey()); var b = e.getValue();
++            int n = equal(a, b);
++            if (n < 0) { off++; if (wrong.size() < 12) wrong.add(e.getKey() + " " + (a == null ? null : a.getClass().getSimpleName())); } else { same++; faces += n; }
++        }
++        LOG.info("PROVA DOS MODELOS {}: {} iguais, {} diferentes, {} a mais, {} faces conferidas {}", name, same, off, fast.size() - slow.size(), faces, wrong);
++    }
++
++    private static int equal(BakedModel a, BakedModel b) {
++        if (a == null || b == null) return a == b ? 0 : -1;
++        if (a.getClass() != b.getClass()) return -1;
++        // Modelo de mod pode precisar de outros ja prontos para responder: nestes, que vem da fila, so o tipo e conferido.
++        if (!a.getClass().getName().startsWith("net.minecraft.")) return 0;
++        if (a.useAmbientOcclusion() != b.useAmbientOcclusion() || a.isGui3d() != b.isGui3d() || a.usesBlockLight() != b.usesBlockLight() || a.isCustomRenderer() != b.isCustomRenderer()
++            || a.getParticleIcon() != b.getParticleIcon() || !String.valueOf(a.getTransforms().gui.rotation).equals(String.valueOf(b.getTransforms().gui.rotation))) return -1;
++        int n = 0;
++        for (int i = -1; i < 6; i++) {
++            var side = i < 0 ? null : Direction.values()[i];
++            for (int seed = 0; seed < (a.getClass() == SimpleBakedModel.class ? 1 : 4); seed++) {
++                var x = a.getQuads(null, side, RandomSource.create(seed)); var y = b.getQuads(null, side, RandomSource.create(seed));
++                if (x.size() != y.size()) return -1;
++                for (int k = 0; k < x.size(); k++) {
++                    var p = x.get(k); var q = y.get(k);
++                    if (p.getSprite() != q.getSprite() || p.getDirection() != q.getDirection() || p.getTintIndex() != q.getTintIndex() || p.isShade() != q.isShade() || !Arrays.equals(p.getVertices(), q.getVertices())) return -1;
++                }
++                n += x.size();
++            }
++        }
++        return n;
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbCanopy.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbCanopy.java
+new file mode 100644
+index 0000000..f69267a
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbCanopy.java
+@@ -0,0 +1,44 @@
++package com.com.toin.tpirateswg.tpirateswg;
++
++import java.util.concurrent.atomic.LongAdder;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.block.LeavesBlock;
++import net.minecraft.world.level.block.state.BlockState;
++
++/**
++ * Com folhas detalhadas o jogo desenha as duas faces entre cada par de folhas, ate no miolo da copa, atras de camadas que ja taparam tudo. Aqui a face
++ * entre duas folhas que estao as duas cercadas de folha por todos os lados fica de fora. A casca e a camada logo atras dela continuam inteiras, entao
++ * quem olha pelos furos ainda ve folha atras de folha.
++ */
++public final class FbCanopy {
++    /** Ligada so nos testes, para comparar a mesma arvore com e sem. */
++    static volatile boolean whole = Boolean.getBoolean("tpirateswg.copaInteira");
++    private static final boolean COUNT = Boolean.getBoolean("tpirateswg.contaCopa");
++    static final LongAdder kept = new LongAdder(), cut = new LongAdder();
++    private static final Direction[] SIDES = Direction.values();
++
++    private FbCanopy() {}
++
++    public static boolean buried(BlockState leaf, BlockGetter view, BlockPos at, Direction side) {
++        if (whole || !(leaf.getBlock() instanceof LeavesBlock)) return false;
++        int dx = side.getStepX(), dy = side.getStepY(), dz = side.getStepZ(), x = at.getX(), y = at.getY(), z = at.getZ();
++        var p = new BlockPos.MutableBlockPos();
++        if (!(view.getBlockState(p.set(x + dx, y + dy, z + dz)).getBlock() instanceof LeavesBlock)) return false;
++        boolean in = wrapped(view, p, x, y, z, side) && wrapped(view, p, x + dx, y + dy, z + dz, side.getOpposite());
++        if (COUNT) { (in ? cut : kept).increment(); }
++        return in;
++    }
++
++    static String tally() { return "folhas: " + kept.sum() + " faces de dentro desenhadas, " + cut.sum() + " poupadas"; }
++
++    private static boolean wrapped(BlockGetter view, BlockPos.MutableBlockPos p, int x, int y, int z, Direction known) {
++        for (var d : SIDES) {
++            if (d == known) continue;
++            var s = view.getBlockState(p.set(x + d.getStepX(), y + d.getStepY(), z + d.getStepZ()));
++            if (!(s.getBlock() instanceof LeavesBlock) && !s.isSolidRender(view, p)) return false;
++        }
++        return true;
++    }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java
 index 9509a3a..8a8c58e 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbClouds.java
@@ -332,7 +545,7 @@ index 0000000..0c38061
 +    }
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
-index 6abed99..7371b64 100644
+index 6abed99..3222cfa 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbGraphics.java
 @@ -34,7 +34,7 @@ public final class FbGraphics {
@@ -348,7 +561,7 @@ index 6abed99..7371b64 100644
          PEDACOS("Blocos no ar", "Pedaços do chão que voam nos golpes da Divindade.", 1, 1, 2, 2, "Desligados", "Poucos", "Todos"),
          TREMOR("Tremor da tela", "Força do tremor nas pancadas e explosões.", 3, 3, 3, 3, "Desligado", "Fraco", "Médio", "Normal"),
          CLAROES("Clarões", "Força dos clarões que cobrem a tela.", 2, 2, 2, 2, "Mínimos", "Fracos", "Normais"),
-+        PAINEL("Painel do jogo", "Barra de itens, vida, bússola e textos. Aliviado redesenha nove vezes por segundo em vez de a cada quadro.", 0, 1, 1, 1, "Aliviado", "A cada quadro"),
++        PAINEL("Painel do jogo", "Barra de itens, vida, bússola e textos. Suave refaz um quadro sim e outro não quando o jogo pesa, sem diferença para o olho. Aliviado refaz nove vezes por segundo. A mira é sempre na hora.", 0, 1, 1, 2, "Aliviado", "Suave", "A cada quadro"),
 +        BRACOS("Braços na primeira pessoa", "Animados são os braços do Punchy, com balanço, física e poses próprias. Simples são os do jogo, mais leves.", 0, 1, 1, 1, "Simples", "Animados"),
          GUARDA("Guarda dos 60 quadros", "Quando o jogo pesa, espalha o trabalho do mar, das velas e das partículas entre os quadros. Com folga não muda nada.", 1, 1, 1, 1, "Desligada", "Ligada"),
 +        MINIMO("Mínimo de 30 quadros", "Se nem assim o jogo chega a 30 quadros, diminui por um tempo nuvens, vista ao longe, mar e, por último, a distância de visão. Com folga tudo volta sozinho.", 1, 1, 1, 1, "Desligado", "Ligado"),
@@ -379,12 +592,23 @@ index 6abed99..7371b64 100644
              list.addSmall(Button.builder(Component.literal("Escolher tudo pelo meu PC"), b -> { FbProfile.apply(FbProfile.fit()); minecraft.setScreen(new Page(lastScreen)); })
                  .tooltip(Tooltip.create(Component.literal("Olha a memória e o vídeo deste computador e põe o conjunto que cabe nele, também nas opções do jogo."))).width(150).build(), null);
          }
+@@ -159,8 +164,8 @@ public final class FbGraphics {
+ 
+         @Override public void onClose() {
+             super.onClose();
+-            // As figuras so mudam de tamanho quando o jogo as le de novo.
+-            if (began != FbSea.get(FbSea.Opt.TEXTURAS)) minecraft.reloadResourcePacks();
++            // No Sable Seas antigo as figuras so mudam de tamanho quando o jogo le tudo de novo.
++            if (began != FbSea.get(FbSea.Opt.TEXTURAS) && !FbSea.redraws()) minecraft.reloadResourcePacks();
+             began = -2;
+         }
+     }
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java
 new file mode 100644
-index 0000000..6870cbd
+index 0000000..77ba8c2
 --- /dev/null
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbHud.java
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,112 @@
 +package com.com.toin.tpirateswg.tpirateswg;
 +
 +import com.com.toin.tpirateswg.tpirateswg.mixin.MainTargetAccessor;
@@ -396,16 +620,26 @@ index 0000000..6870cbd
 +import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 +import com.mojang.blaze3d.vertex.Tesselator;
 +import com.mojang.blaze3d.vertex.VertexFormat;
++import net.minecraft.client.DeltaTracker;
 +import net.minecraft.client.Minecraft;
 +import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.LayeredDraw;
 +import net.minecraft.client.renderer.GameRenderer;
++import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
++import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
++import net.neoforged.neoforge.common.NeoForge;
 +
 +/**
-+ * Painel aliviado: o que fica por cima do mundo (barra, vida, bussola, textos, F3) vai para uma folha transparente, refeita algumas vezes por segundo.
-+ * Nos outros quadros a folha pronta e so colada, um desenho no lugar de dezenas. Telas abertas continuam desenhadas na hora.
++ * O que fica por cima do mundo (barra, vida, bussola, textos, F3) vai para uma folha transparente, e nos outros quadros a folha pronta e so colada, um
++ * desenho no lugar de dezenas. No painel aliviado ela e refeita nove vezes por segundo; no suave, um quadro sim e outro nao, que o olho nao separa.
++ * Telas abertas continuam desenhadas na hora.
 + */
++@net.neoforged.fml.common.EventBusSubscriber(modid = tpirateswg.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 +public final class FbHud {
-+    private static final long EVERY = 110_000_000L;
++    /** Quanto a folha serve: no aliviado, um tempo fixo; no suave, pouco mais de um quadro, entre 28 e 50 ms. */
++    private static long every() { return FbGraphics.get(FbGraphics.Opt.PAINEL) == 0 ? 110_000_000L : (long) (Math.clamp(1.5f * FbPace.mean(), 28, 50) * 1e6f); }
++    /** A mira inverte a cor do mundo e a borda escura o multiplica: nenhuma das duas cabe numa folha transparente. Saem dela e sao desenhadas a cada quadro. */
++    private static LayeredDraw.Layer edges, cross;
 +    private static RenderTarget sheet;
 +    private static boolean taking, broken, inner;
 +    private static long taken;
@@ -415,16 +649,31 @@ index 0000000..6870cbd
 +    private FbHud() {}
 +
 +    private static boolean fits() {
-+        return !broken && FbPace.on && FbGraphics.get(FbGraphics.Opt.PAINEL) == 0 && FbPace.mean() > 9 && !FbQuiet.bar() && !FbQuiet.jailed() && !SmpLodClient.shaderpack();
++        return !broken && FbPace.on && FbGraphics.get(FbGraphics.Opt.PAINEL) < 2 && FbPace.mean() > 9 && !FbQuiet.bar() && !FbQuiet.jailed() && !SmpLodClient.shaderpack();
 +    }
 +
-+    public static void draw(GuiGraphics g, Runnable hud) {
++    @net.neoforged.bus.api.SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST) static void live(RenderGuiLayerEvent.Pre e) {
++        if (!taking) return;
++        if (e.getName().equals(VanillaGuiLayers.CAMERA_OVERLAYS)) edges = e.getLayer();
++        else if (e.getName().equals(VanillaGuiLayers.CROSSHAIR)) cross = e.getLayer();
++        else return;
++        e.setCanceled(true);
++    }
++
++    /** Uma camada fora da folha, com os mesmos avisos que o jogo da aos outros mods. */
++    private static void live(GuiGraphics g, DeltaTracker time, net.minecraft.resources.ResourceLocation name, LayeredDraw.Layer layer) {
++        if (layer == null || NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Pre(g, time, name, layer)).isCanceled()) return;
++        layer.render(g, time);
++        NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Post(g, time, name, layer));
++    }
++
++    public static void draw(GuiGraphics g, DeltaTracker time, Runnable hud) {
 +        if (!fits()) { taken = 0; hud.run(); return; }
 +        var mc = Minecraft.getInstance(); var main = mc.getMainRenderTarget();
 +        int w = main.width, h = main.height, at = mc.player == null ? 0 : mc.player.getInventory().selected;
 +        long now = System.nanoTime();
 +        g.flush();
-+        if (sheet == null || sheet.width != w || sheet.height != h || now - taken > EVERY || at != slot || mc.screen != screen) {
++        if (sheet == null || sheet.width != w || sheet.height != h || now - taken > every() || at != slot || mc.screen != screen) {
 +            if (sheet == null) sheet = new TextureTarget(w, h, true, Minecraft.ON_OSX);
 +            else if (sheet.width != w || sheet.height != h) sheet.resize(w, h, Minecraft.ON_OSX);
 +            slot = at; screen = mc.screen; taken = now;
@@ -441,6 +690,9 @@ index 0000000..6870cbd
 +                main.bindWrite(true);
 +            }
 +        }
++        RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc();
++        live(g, time, VanillaGuiLayers.CAMERA_OVERLAYS, edges); live(g, time, VanillaGuiLayers.CROSSHAIR, cross);
++        g.flush();
 +        RenderSystem.enableBlend();
 +        // A folha ja guarda a cor multiplicada pela transparencia.
 +        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE);
@@ -568,19 +820,29 @@ index 9370a39..f50d11c 100644
          if (c.startsWith("java.") || c.startsWith("jdk.") || c.startsWith("sun.") || c.startsWith("net.minecraft.") || c.startsWith("com.mojang.") || c.startsWith("org.lwjgl.") || c.startsWith("it.unimi") || c.startsWith("net.neoforged") || c.startsWith("com.google") || c.startsWith("org.joml") || c.startsWith("io.netty") || c.startsWith("cpw.") || c.startsWith("org.apache") || c.startsWith("com.llamalad7") || c.startsWith("org.spongepowered")) return null;
          var p = c.split("\\."); return String.join(".", java.util.Arrays.copyOf(p, Math.min(p.length - 1, 4)));
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
-index f5d072c..f3e2c00 100644
+index f5d072c..e134222 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbProfile.java
-@@ -20,7 +20,7 @@ public final class FbProfile {
+@@ -18,21 +18,27 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
+ /** Quatro conjuntos de opcoes de video. O primeiro sai sozinho na primeira abertura do pacote, pelo video e pela memoria do PC; depois quem manda e a pessoa. */
+ public final class FbProfile {
      enum Kind {
-         BATATA("Batata", 6, 5, 0, 2, .5, false, ParticleStatus.MINIMAL, GraphicsStatus.FAST, "FRACO"),
-         LEVE("Leve", 8, 5, 1, 2, .75, false, ParticleStatus.DECREASED, GraphicsStatus.FAST, "FRACO"),
+-        BATATA("Batata", 6, 5, 0, 2, .5, false, ParticleStatus.MINIMAL, GraphicsStatus.FAST, "FRACO"),
+-        LEVE("Leve", 8, 5, 1, 2, .75, false, ParticleStatus.DECREASED, GraphicsStatus.FAST, "FRACO"),
 -        MEDIO("Médio", 10, 6, 2, 4, 1, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "MEDIO"),
-+        MEDIO("Médio", 8, 5, 1, 4, .85, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "MEDIO"),
-         BONITO("Bonito", 12, 8, 3, 4, 1, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "BONITO");
-         final String title; final int far, live, blend, mip; final double bodies; final boolean shadows; final ParticleStatus dust; final GraphicsStatus look; final String sea;
-         Kind(String title, int far, int live, int blend, int mip, double bodies, boolean shadows, ParticleStatus dust, GraphicsStatus look, String sea) {
-@@ -30,8 +30,9 @@ public final class FbProfile {
+-        BONITO("Bonito", 12, 8, 3, 4, 1, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "BONITO");
+-        final String title; final int far, live, blend, mip; final double bodies; final boolean shadows; final ParticleStatus dust; final GraphicsStatus look; final String sea;
+-        Kind(String title, int far, int live, int blend, int mip, double bodies, boolean shadows, ParticleStatus dust, GraphicsStatus look, String sea) {
+-            this.title = title; this.far = far; this.live = live; this.blend = blend; this.mip = mip; this.bodies = bodies; this.shadows = shadows; this.dust = dust; this.look = look; this.sea = sea;
++        BATATA("Batata", 6, 5, 0, .5, false, ParticleStatus.MINIMAL, GraphicsStatus.FAST, "FRACO"),
++        LEVE("Leve", 8, 5, 1, .75, false, ParticleStatus.DECREASED, GraphicsStatus.FAST, "FRACO"),
++        MEDIO("Médio", 8, 5, 1, .85, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "MEDIO"),
++        BONITO("Bonito", 12, 8, 3, 1, true, ParticleStatus.ALL, GraphicsStatus.FANCY, "BONITO");
++        final String title; final int far, live, blend; final double bodies; final boolean shadows; final ParticleStatus dust; final GraphicsStatus look; final String sea;
++        Kind(String title, int far, int live, int blend, double bodies, boolean shadows, ParticleStatus dust, GraphicsStatus look, String sea) {
++            this.title = title; this.far = far; this.live = live; this.blend = blend; this.bodies = bodies; this.shadows = shadows; this.dust = dust; this.look = look; this.sea = sea;
+         }
+     }
  
      private static boolean fresh;
      private static Kind mine;
@@ -590,9 +852,15 @@ index f5d072c..f3e2c00 100644
 +    private static final int EDITION = 4;
 +    private static int was = EDITION;
      private static boolean stale;
++    /** Igual em todos os conjuntos: trocar este numero faz o jogo ler todas as texturas de novo, e as copias pequenas ate aliviam o video. */
++    private static final int MIP = 4;
++    /** Escolhido no botao, mas ainda nao posto: quem passa pelos conjuntos procurando o seu nao paga cada um deles. */
++    private static Kind next;
++    private static long ripe;
  
      private FbProfile() {}
-@@ -41,7 +42,7 @@ public final class FbProfile {
+ 
+@@ -41,15 +47,19 @@ public final class FbProfile {
      /** Antes de o jogo gravar as opcoes dele: pasta nova e a que ainda tem so as poucas linhas que vem no pacote. */
      static void register() {
          try {
@@ -600,8 +868,20 @@ index f5d072c..f3e2c00 100644
 +            if (Files.exists(file())) { var a = Files.readString(file()).strip().split("\\s+"); mine = Kind.valueOf(a[0].toUpperCase(Locale.ROOT)); was = a.length < 2 ? 1 : Integer.parseInt(a[1]); stale = was < EDITION; }
              else { var o = FMLPaths.GAMEDIR.get().resolve("options.txt"); fresh = !Files.exists(o) || Files.readAllLines(o).size() < 20; }
          } catch (Exception e) { com.mojang.logging.LogUtils.getLogger().warn("Perfil de video: {}", e.toString()); }
++        // Os conjuntos Batata e Leve gravavam 2. Aqui as texturas ainda nao foram lidas, entao subir nao custa uma segunda leitura.
++        try { var o = Minecraft.getInstance().options; if (fresh || (mine == Kind.BATATA || mine == Kind.LEVE) && o.mipmapLevels().get() == 2) o.mipmapLevels().set(MIP); }
++        catch (RuntimeException e) { com.mojang.logging.LogUtils.getLogger().warn("Texturas de longe ficam como estao: {}", e.toString()); }
          FbGraphics.load(mine == null ? -1 : mine.ordinal());
-@@ -58,14 +59,29 @@ public final class FbProfile {
+         net.neoforged.neoforge.common.NeoForge.EVENT_BUS.register(FbProfile.class);
+     }
+ 
+     @SubscribeEvent static void first(ClientTickEvent.Post e) {
+         var mc = Minecraft.getInstance();
++        if (next != null && (System.nanoTime() > ripe || !(mc.screen instanceof OptionsScreen))) { var k = next; next = null; if (k != mine) apply(k); }
+         if (!fresh && !stale || mc.getOverlay() != null || mc.screen == null) return;
+         if (fresh) apply(fit()); else renew(mc);
+         fresh = stale = false;
+@@ -58,14 +68,29 @@ public final class FbProfile {
      /** Quem ja tinha um conjunto recebe o mar certo dele. So passa ao Batata o PC que e dele e que nunca mexeu nas opcoes do Leve. */
      private static void renew(Minecraft mc) {
          var o = mc.options; var k = Kind.LEVE;
@@ -633,7 +913,34 @@ index f5d072c..f3e2c00 100644
          catch (ReflectiveOperationException | RuntimeException | LinkageError t) { com.mojang.logging.LogUtils.getLogger().warn("Nivel do mar: {}", t.toString()); }
          write();
      }
-@@ -117,6 +133,8 @@ public final class FbProfile {
+@@ -89,18 +114,21 @@ public final class FbProfile {
+ 
+     static void apply(Kind k) {
+         var mc = Minecraft.getInstance(); var o = mc.options;
+-        mine = k;
++        long began = System.nanoTime();
++        // As folhas ja montadas no terreno so mudam quando ele e refeito, e o jogo so o refaz sozinho quando a distancia muda.
++        boolean leaves = o.graphicsMode().get() != k.look;
++        mine = k; next = null;
+         o.renderDistance().set(k.far); o.simulationDistance().set(k.live); o.biomeBlendRadius().set(k.blend);
+         o.entityDistanceScaling().set(k.bodies); o.entityShadows().set(k.shadows); o.particles().set(k.dust); o.graphicsMode().set(k.look);
+-        boolean atlas = o.mipmapLevels().get() != k.mip;
+-        o.mipmapLevels().set(k.mip);
+-        if (atlas) { mc.updateMaxMipLevel(k.mip); mc.delayTextureReload(); }
++        // Quem desligou ou mudou por conta propria passa a ter o de todos na proxima abertura, sem reler nada agora.
++        o.mipmapLevels().set(MIP);
+         o.save();
+         FbGraphics.preset(k.ordinal());
+         FbSea.apply(k);
++        if (leaves && mc.level != null) mc.levelRenderer.allChanged();
+         if (k == Kind.BATATA) plain();
+         write();
+-        com.mojang.logging.LogUtils.getLogger().info("Perfil de video: {}", k.title);
++        com.mojang.logging.LogUtils.getLogger().info("Perfil de video: {} em {} ms", k.title, (System.nanoTime() - began) / 1_000_000);
+     }
+ 
+     private static void write() {
+@@ -117,12 +145,14 @@ public final class FbProfile {
          } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { com.mojang.logging.LogUtils.getLogger().warn("Shader fica como esta: {}", e.toString()); }
      }
  
@@ -642,6 +949,14 @@ index f5d072c..f3e2c00 100644
      static String title() { return mine == null ? "sem conjunto" : mine.title; }
  
      @SubscribeEvent static void button(ScreenEvent.Init.Post e) {
+         if (!(e.getScreen() instanceof OptionsScreen s)) return;
+-        e.addListener(CycleButton.<Kind>builder(k -> Component.literal(k.title)).withValues(Kind.values()).withInitialValue(mine == null ? Kind.MEDIO : mine)
++        e.addListener(CycleButton.<Kind>builder(k -> Component.literal(k.title)).withValues(Kind.values()).withInitialValue(next != null ? next : mine == null ? Kind.MEDIO : mine)
+             .withTooltip(k -> Tooltip.create(Component.literal(switch (k) { case BATATA -> "Notebook de 8 GB sem placa de vídeo. Desliga os shaders"; case LEVE -> "Vídeo integrado mais novo ou PC de 12 GB"; case MEDIO -> "Meio-termo"; case BONITO -> "Placa de vídeo própria. Aqui cabem os shaders"; })))
+-            .create(s.width - 126, 6, 120, 20, Component.literal("Desempenho"), (b, k) -> apply(k)));
++            .create(s.width - 126, 6, 120, 20, Component.literal("Desempenho"), (b, k) -> { next = k; ripe = System.nanoTime() + 600_000_000L; }));
+     }
+ }
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRelief.java
 new file mode 100644
 index 0000000..4048135
@@ -730,7 +1045,7 @@ index 0000000..4048135
 +    public static int far(int asked) { return step >= TOP && Minecraft.getInstance().level != null ? Math.min(asked, 6) : asked; }
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
-index ff2fa8f..e93efab 100644
+index ff2fa8f..51d8ea5 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbRemoteQa.java
 @@ -123,6 +123,7 @@ final class FbRemoteQa {
@@ -741,6 +1056,19 @@ index ff2fa8f..e93efab 100644
              case "comoeu" -> { var s = mc.getSingleplayerServer(); s.execute(() -> { var me = s.getPlayerList().getPlayers().getFirst(); s.getCommands().performPrefixedCommand(me.createCommandSourceStack().withPermission(4), v); }); }
              // Tela final com N pessoas inventadas; a primeira e quem joga.
              case "reis" -> { var s = mc.getSingleplayerServer(); s.execute(() -> { var me = s.getPlayerList().getPlayers().getFirst(); var l = new net.minecraft.nbt.ListTag(); int n = Integer.parseInt(v);
+@@ -163,10 +164,10 @@ final class FbRemoteQa {
+             case "botao" -> { for (var w : java.util.List.copyOf(mc.screen.children())) if (w instanceof net.minecraft.client.gui.components.AbstractButton b && b.getMessage().getString().matches(v)) { b.onPress(); break; } }
+             case "clique" -> { var p = v.split(" "); double x = Double.parseDouble(p[0]) * mc.screen.width, y = Double.parseDouble(p[1]) * mc.screen.height; mc.screen.mouseClicked(x, y, 0); mc.screen.mouseReleased(x, y, 0); }
+             case "digita" -> { for (char c : v.toCharArray()) mc.screen.charTyped(c, 0); }
+-            case "opcao" -> { var p = v.split(" "); if (p[0].equals("dist")) mc.options.renderDistance().set(Integer.parseInt(p[1])); if (p[0].equals("part")) mc.options.particles().set(net.minecraft.client.ParticleStatus.byId(Integer.parseInt(p[1]))); if (p[0].equals("vsync")) mc.options.enableVsync().set(p[1].equals("1")); if (p[0].equals("fps")) mc.options.framerateLimit().set(Integer.parseInt(p[1])); if (p[0].equals("graficos")) mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.byId(Integer.parseInt(p[1]))); if (p[0].equals("sim")) mc.options.simulationDistance().set(Integer.parseInt(p[1])); }
++            case "opcao" -> { var p = v.split(" "); if (p[0].equals("dist")) mc.options.renderDistance().set(Integer.parseInt(p[1])); if (p[0].equals("part")) mc.options.particles().set(net.minecraft.client.ParticleStatus.byId(Integer.parseInt(p[1]))); if (p[0].equals("vsync")) mc.options.enableVsync().set(p[1].equals("1")); if (p[0].equals("fps")) mc.options.framerateLimit().set(Integer.parseInt(p[1])); if (p[0].equals("copa")) { FbCanopy.whole = p[1].equals("1"); mc.execute(() -> mc.levelRenderer.allChanged()); } if (p[0].equals("graficos")) mc.execute(() -> mc.levelRenderer.allChanged()); if (p[0].equals("sombras")) mc.options.entityShadows().set(p[1].equals("1")); if (p[0].equals("graficos")) mc.options.graphicsMode().set(net.minecraft.client.GraphicsStatus.byId(Integer.parseInt(p[1]))); if (p[0].equals("sim")) mc.options.simulationDistance().set(Integer.parseInt(p[1])); }
+             case "fichas" -> log("fichas " + SmpTileRepair.fixed);
+             case "vista" -> log(SmpLodClient.stats());
+-            case "estado" -> {
++            case "estado" -> { log(FbCanopy.tally()); try { var c = Class.forName("net.caffeinemc.mods.sodium.client.render.SodiumWorldRenderer"); log("terreno " + c.getMethod("getDebugStrings").invoke(c.getMethod("instance").invoke(null))); } catch (ReflectiveOperationException | RuntimeException | LinkageError none) { log("terreno ?"); }
+                 var s = mc.getSingleplayerServer(); var l = mc.level; var p = mc.player;
+                 int n = 0; var kinds = new java.util.HashMap<String, Integer>();
+                 if (s != null) for (var en : s.overworld().getAllEntities()) { n++; kinds.merge(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(en.getType()).toString(), 1, Integer::sum); }
 @@ -353,6 +354,7 @@ final class FbRemoteQa {
              case "volta_ao_menu" -> { wait = 40; mc.tell(() -> { mc.level.disconnect(); mc.disconnect(new net.minecraft.client.gui.screens.TitleScreen()); }); }
              case "prio" -> { Thread.currentThread().setPriority(Integer.parseInt(v)); log("desenho em prioridade " + Thread.currentThread().getPriority() + " na linha " + Thread.currentThread().getName()); }
@@ -897,10 +1225,10 @@ index 89f2281..3e4507c 100644
          else calm = 0;
      }
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
-index 9816e64..fb50d16 100644
+index 9816e64..0ee94e0 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbSea.java
-@@ -18,7 +18,7 @@ public final class FbSea {
+@@ -18,13 +18,13 @@ public final class FbSea {
          MALHA("Detalhe do mar", "Até onde as ondas têm forma fina. É o que mais pesa em alto-mar.", "mar", "sea", new Object[]{"LOW", "MEDIUM", "HIGH", "ULTRA"}, "Baixo", "Médio", "Alto", "Máximo"),
          CONTA("Movimento do mar", "Suavizado calcula as ondas dez vezes por segundo e completa o resto.", "mar_ticks", "seaTicks", new Object[]{2, 1}, "Suavizado", "Completo"),
          CRISTAS("Cristas brancas", "Espuma nas pontas das ondas em alto-mar.", null, null, new Object[]{0, 1}, "Desligadas", "Ligadas"),
@@ -909,6 +1237,13 @@ index 9816e64..fb50d16 100644
          BORRIFO("Borrifo", "Quantidade de respingo e névoa do mar.", "borrifo", "drops", new Object[]{20, 40, 70, 100}, "Pouco", "Médio", "Bastante", "Todo"),
          CORDAS("Cordas dos navios", "Até onde as cordas balançam.", "corda_balanca", "ropeMotion", new Object[]{0, 10, 20, 40, 64}, "Paradas", "Só perto", "Médias", "Longe", "Bem longe"),
          VELAS("Pano das velas", "Quantas dobras a vela tem de perto.", "vela", "cloth", new Object[]{8, 12, 16, 24}, "Simples", "Médio", "Bom", "Completo"),
+         PECAS("Peças do convés", "Até onde aparecem canhão, leme, sino e bomba dos navios.", "pecas", "small", new Object[]{24, 48, 96, 256}, "Bem perto", "Perto", "Médias", "Longe"),
+         JANELAS("Janelas submersas", "Vista limpa pelas janelas do navio quando ele está submerso.", "janelas", "windows", new Object[]{0, 1}, "Simples", "Limpas"),
+-        TEXTURAS("Texturas do mar", "Tamanho das figuras do Sable Seas. O jogo recarrega ao sair desta tela.", "texturas", "looks", new Object[]{4, 2, 1}, "Um quarto", "Metade", "Inteiras"),
++        TEXTURAS("Texturas do mar", "Tamanho das figuras do Sable Seas.", "texturas", "looks", new Object[]{4, 2, 1}, "Um quarto", "Metade", "Inteiras"),
+         CASCO("Luz dos navios", "Simples tira a luz que muda no casco quando o navio vira e a sombra dele no chão.", null, null, new Object[]{0, 1}, "Simples", "Completa");
+ 
+         final String title, tip, key, part;
 @@ -47,13 +47,19 @@ public final class FbSea {
  
      private static ModConfigSpec.BooleanValue caps() throws ReflectiveOperationException { return (ModConfigSpec.BooleanValue) Class.forName("com.toin.piratesableseas.SableSeasConfig").getField("enableWhitecaps").get(null); }
@@ -930,7 +1265,17 @@ index 9816e64..fb50d16 100644
              var v = now.getClass().getMethod(o.part).invoke(now);
              if (v instanceof Enum<?> e) { for (int i = 0; i < o.each.length; i++) if (e.name().equals(o.each[i])) return i; return 2; }
              double n = v instanceof Boolean b ? b ? 1 : 0 : ((Number) v).doubleValue() * (o == Opt.BORRIFO ? 100 : 1);
-@@ -107,7 +113,9 @@ public final class FbSea {
+@@ -80,6 +86,9 @@ public final class FbSea {
+         c.set(c instanceof ModConfigSpec.EnumValue && v instanceof String name ? Enum.valueOf((Class) c.getDefault().getClass(), name) : v);
+     }
+ 
++    /** O Sable Seas de agora troca sozinho o tamanho das figuras dele. */
++    static boolean redraws() { try { return (boolean) Class.forName(QUALITY).getMethod("redraws").invoke(null); } catch (ReflectiveOperationException | LinkageError old) { return false; } }
++
+     private static void refresh() throws ReflectiveOperationException { Class.forName(QUALITY).getMethod("refresh").invoke(null); }
+ 
+     private static void hull(String look) throws ReflectiveOperationException {
+@@ -107,7 +116,9 @@ public final class FbSea {
                  // No Leve a onda perto do barco continua com forma: a malha LOW a achata, e so o Batata precisa dela.
                  put(s, "ajustes.mar", k == FbProfile.Kind.LEVE ? "MEDIUM" : "CUSTOM");
                  if (k == FbProfile.Kind.BATATA) for (var o : List.of(Opt.PRAIA, Opt.BORRIFO, Opt.CORDAS, Opt.VELAS, Opt.PECAS)) put(s, "ajustes." + o.key, o.each[0]);
@@ -987,6 +1332,76 @@ index f2412f4..6f9b1b5 100644
          FbPace.drawn(false); built++;
          return false;
      }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbWarm.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbWarm.java
+index 20863d3..a0340cb 100644
+--- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbWarm.java
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/FbWarm.java
+@@ -18,6 +18,65 @@ public final class FbWarm {
+ 
+     private FbWarm() {}
+ 
++    private static boolean running;
++
++    /**
++     * A abertura espera classe por classe, quase sempre numa linha so, enquanto as outras sobram. Aqui as que ela vai pedir daqui a pouco, na ordem em que
++     * pede, sao abertas antes, ao lado. Comeca quando o jogo assume: nessa hora as listas de remendos dos mods ja foram todas lidas.
++     *
++     * So entra classe que nenhum remendo toca, e isso depende da floodborn-largada: uma linha que segura uma classe e espera a trava dos remendos, ou outra
++     * classe, pode travar o jogo para sempre, porque quem ela espera as vezes pede essa mesma classe. Sem a largada nada e adiantado.
++     */
++    public static synchronized void early() {
++        int cores = Runtime.getRuntime().availableProcessors();
++        if (running || cores < 4 || net.neoforged.fml.loading.FMLEnvironment.dist != Dist.CLIENT || Boolean.getBoolean("tpirateswg.semAquecer")) return;
++        running = true;
++        java.lang.reflect.Field gate; var open = java.util.concurrent.ConcurrentHashMap.<String>newKeySet();
++        try {
++            var carrier = Class.forName("cpw.mods.modlauncher.ClassTransformer");
++            carrier.getField("largada$abertas").set(null, open); gate = carrier.getField("largada$livres");
++        } catch (ReflectiveOperationException | LinkageError plain) { com.mojang.logging.LogUtils.getLogger().info("Abertura sem adiantar classes: {}", plain.toString()); return; }
++        int hands = Integer.getInteger("tpirateswg.aquecedores", cores < 8 ? 1 : 2);
++        var boss = new Thread(() -> {
++            String[] names;
++            try (var in = FbWarm.class.getResourceAsStream("/tpirateswg_abertura.txt")) {
++                if (in == null) return;
++                names = new String(in.readAllBytes(), StandardCharsets.UTF_8).split("\\R");
++            } catch (java.io.IOException e) { return; }
++            long from = System.nanoTime();
++            // Aqui esta linha ainda nao segura classe nenhuma, entao pode esperar pela trava a vontade.
++            var free = new java.util.HashSet<String>(names.length * 2); var order = new java.util.ArrayList<String>(names.length);
++            try {
++                var now = org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment(); var mixin = (org.spongepowered.asm.mixin.transformer.IMixinTransformer) now.getActiveTransformer();
++                for (var n : names) if (!mixin.couldTransformClass(now, n) && free.add(n)) order.add(n);
++                gate.set(null, java.util.Collections.unmodifiableSet(free));
++            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) { com.mojang.logging.LogUtils.getLogger().warn("Abertura sem adiantar classes: {}", e.toString()); return; }
++            long sorted = System.nanoTime();
++            var loader = FbWarm.class.getClassLoader(); var next = new java.util.concurrent.atomic.AtomicInteger(); var left = new java.util.concurrent.atomic.AtomicInteger(hands); var late = new java.util.concurrent.atomic.AtomicInteger();
++            for (int h = 0; h < hands; h++) {
++                var t = new Thread(() -> {
++                    // So abre, nao inicia: nada do mod roda fora de hora.
++                    for (int i; (i = next.getAndIncrement()) < order.size(); ) if (!ahead(order.get(i), loader, open, 0)) late.incrementAndGet();
++                    if (left.decrementAndGet() == 0) com.mojang.logging.LogUtils.getLogger().info("Classes da abertura: {} adiantadas em {} ms, {} remendadas e {} que dependem delas ficaram para depois; separar levou {} ms",
++                        order.size() - late.get(), (System.nanoTime() - sorted) / 1_000_000, names.length - order.size(), late.get(), (sorted - from) / 1_000_000);
++                }, "FLOODBORN abertura " + (h + 1));
++                t.setDaemon(true); t.start();
++            }
++        }, "FLOODBORN lista da abertura");
++        boss.setDaemon(true); boss.start();
++    }
++
++    /** Abre uma classe. Se a largada disser que a mae ou uma interface ainda nao esta aberta, abre aquela antes, sem segurar esta. */
++    private static boolean ahead(String name, ClassLoader loader, java.util.Set<String> open, int deep) {
++        for (int go = 0; go < 2; go++) try { Class.forName(name, false, loader); open.add(name.replace('.', '/')); return true; }
++        catch (LinkageError e) {
++            var why = e.getMessage();
++            if (go > 0 || deep > 12 || why == null || !why.startsWith("FLOODBORN falta ")) return false;
++            for (var n : why.substring(16).split(" ")) if (!ahead(n.replace('/', '.'), loader, open, deep + 1)) return false;
++        } catch (Throwable missing) { return false; }
++        return false;
++    }
++
+     @SubscribeEvent static void title(ScreenEvent.Init.Post e) {
+         if (began || !(e.getScreen() instanceof TitleScreen) || Boolean.getBoolean("tpirateswg.semAquecer")) return;
+         began = true;
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
 index 574022b..5970382 100644
 --- a/src/main/java/com/com/toin/tpirateswg/tpirateswg/SmpChunkWait.java
@@ -1114,6 +1529,54 @@ index 6e90983..897b693 100644
          if (entity instanceof ServerPlayer p && p.serverLevel().getChunkSource().getChunkNow(p.getBlockX() >> 4, p.getBlockZ() >> 4) == null) {
              p.serverLevel().getChunkSource().move(p);
              ci.cancel();
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/CanopyMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/CanopyMixin.java
+new file mode 100644
+index 0000000..47c3798
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/CanopyMixin.java
+@@ -0,0 +1,21 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbCanopy;
++import net.minecraft.core.BlockPos;
++import net.minecraft.core.Direction;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.block.state.BlockState;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++/** As faces do miolo da copa, que ninguem ve, nao entram na malha do terreno. */
++@Pseudo @Mixin(targets = "net.caffeinemc.mods.sodium.client.render.chunk.compile.pipeline.BlockOcclusionCache", remap = false)
++public abstract class CanopyMixin {
++    @Inject(method = "shouldDrawSide", at = @At("HEAD"), cancellable = true, require = 0)
++    private void tpirateswg$buried(BlockState self, BlockGetter view, BlockPos at, Direction side, CallbackInfoReturnable<Boolean> ci) {
++        if (FbCanopy.buried(self, view, at, side)) ci.setReturnValue(false);
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HeadStartMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HeadStartMixin.java
+new file mode 100644
+index 0000000..a3ae02e
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HeadStartMixin.java
+@@ -0,0 +1,15 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbWarm;
++import net.minecraft.server.Bootstrap;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/** Primeiro passo do jogo depois do carregador: daqui em diante as classes da abertura podem vir antes de serem pedidas. */
++@Mixin(Bootstrap.class)
++public abstract class HeadStartMixin {
++    @Inject(method = "bootStrap", at = @At("HEAD"))
++    private static void tpirateswg$head(CallbackInfo ci) { FbWarm.early(); }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HotspotFishMixin.java
 new file mode 100644
 index 0000000..3d012c5
@@ -1197,7 +1660,7 @@ index 0000000..c5fea4a
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java
 new file mode 100644
-index 0000000..a4fdeee
+index 0000000..2eef208
 --- /dev/null
 +++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/HudSheetMixin.java
 @@ -0,0 +1,18 @@
@@ -1213,11 +1676,11 @@ index 0000000..a4fdeee
 +import org.spongepowered.asm.mixin.Mixin;
 +import org.spongepowered.asm.mixin.injection.At;
 +
-+/** No painel aliviado, o que fica por cima do mundo so e redesenhado algumas vezes por segundo. */
++/** O que fica por cima do mundo pode vir de uma folha pronta em vez de ser desenhado a cada quadro. */
 +@Mixin(GameRenderer.class)
 +public abstract class HudSheetMixin {
 +    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"), require = 0)
-+    private void tpirateswg$sheet(Gui gui, GuiGraphics g, DeltaTracker time, Operation<Void> original) { FbHud.draw(g, () -> original.call(gui, g, time)); }
++    private void tpirateswg$sheet(Gui gui, GuiGraphics g, DeltaTracker time, Operation<Void> original) { FbHud.draw(g, time, () -> original.call(gui, g, time)); }
 +}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterDripMixin.java
 index 822d777..215f272 100644
@@ -1235,6 +1698,141 @@ index 822d777..215f272 100644
 -    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { FbPace.later(level, () -> original.call(level, x, y, z)); }
 +    private void tpirateswg$later(ClientLevel level, int x, int y, int z, Operation<Void> original) { if (FbPace.spare()) FbPace.later(level, () -> original.call(level, x, y, z)); }
  }
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterFacesMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterFacesMixin.java
+new file mode 100644
+index 0000000..ae8e1f5
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/LaterFacesMixin.java
+@@ -0,0 +1,17 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++/**
++ * O FerriteCore procurava cada face entre todas as ja feitas, com uma trava, no meio da montagem dos modelos. O FbShare faz essa divisao depois da
++ * carga, fora do caminho e por inteiro (a face toda, e nao so os pontos), entao aqui ela so atrasava a abertura.
++ */
++@Pseudo @Mixin(targets = "malte0811.ferritecore.impl.Deduplicator", remap = false)
++public class LaterFacesMixin {
++    @Inject(method = "deduplicate", at = @At("HEAD"), cancellable = true, require = 0)
++    private static void tpirateswg$later(CallbackInfo ci) { ci.cancel(); }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ManyHandsMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ManyHandsMixin.java
+new file mode 100644
+index 0000000..b2ea817
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/ManyHandsMixin.java
+@@ -0,0 +1,82 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import com.com.toin.tpirateswg.tpirateswg.FbBake;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import java.util.Collection;
++import java.util.Collections;
++import java.util.HashMap;
++import java.util.IdentityHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.Set;
++import java.util.concurrent.ConcurrentHashMap;
++import java.util.function.BiConsumer;
++import java.util.function.Consumer;
++import net.minecraft.client.resources.model.BakedModel;
++import net.minecraft.client.resources.model.ModelBakery;
++import net.minecraft.client.resources.model.ModelResourceLocation;
++import net.minecraft.client.resources.model.UnbakedModel;
++import net.minecraft.resources.ResourceLocation;
++import org.spongepowered.asm.mixin.Final;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Mutable;
++import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.Unique;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyVariable;
++
++/** Modelos montados por varias linhas (FbBake). As tres tabelas do jogo so aceitam uma linha por vez: enquanto isso valem copias que aceitam varias. */
++@Mixin(ModelBakery.class)
++public class ManyHandsMixin {
++    @Shadow @Final @Mutable private Map<ResourceLocation, UnbakedModel> unbakedCache;
++    @Shadow @Final @Mutable Map<?, BakedModel> bakedCache;
++    @Shadow @Final @Mutable private Map<ModelResourceLocation, BakedModel> bakedTopLevelModels;
++
++    /** Modelos de bloco cujas pecas ja foram lidas; some com o resto quando a carga termina. */
++    @Unique private Set<UnbakedModel> tpirateswg$read;
++
++    /** Um bloco de milhares de estados relia a lista de pecas do mesmo modelo em cada um deles. */
++    @WrapOperation(method = "registerModelAndLoadDependencies", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/UnbakedModel;getDependencies()Ljava/util/Collection;"))
++    private Collection<ResourceLocation> tpirateswg$once(UnbakedModel m, Operation<Collection<ResourceLocation>> original) {
++        if (!FbBake.shared(m)) return original.call(m);
++        if (tpirateswg$read == null) tpirateswg$read = Collections.newSetFromMap(new IdentityHashMap<>());
++        return tpirateswg$read.add(m) ? original.call(m) : List.of();
++    }
++
++    /** E o pai das pecas era procurado uma vez por estado, sempre com a mesma resposta. */
++    @WrapOperation(method = "<init>", at = @At(value = "INVOKE", target = "Ljava/util/Collection;forEach(Ljava/util/function/Consumer;)V"))
++    private void tpirateswg$parents(Collection<UnbakedModel> all, Consumer<UnbakedModel> one, Operation<Void> original) {
++        tpirateswg$read = null;
++        Set<UnbakedModel> each = Collections.newSetFromMap(new IdentityHashMap<>());
++        for (var m : all) if (each.add(m)) one.accept(m);
++    }
++
++    @ModifyVariable(method = "bakeModels", at = @At("HEAD"), argsOnly = true)
++    private ModelBakery.TextureGetter tpirateswg$shared(ModelBakery.TextureGetter from) { return FbBake.hands() > 1 ? FbBake.shared(from) : from; }
++
++    @SuppressWarnings({"unchecked", "rawtypes"})
++    @WrapOperation(method = "bakeModels", at = @At(value = "INVOKE", target = "Ljava/util/Map;forEach(Ljava/util/function/BiConsumer;)V"))
++    private void tpirateswg$hands(Map<ModelResourceLocation, UnbakedModel> top, BiConsumer<ModelResourceLocation, UnbakedModel> one, Operation<Void> original) {
++        if (FbBake.hands() < 2) { original.call(top, one); return; }
++        long began = System.nanoTime();
++        Map raw = unbakedCache, parts = bakedCache, done = bakedTopLevelModels;
++        var others = new HashMap<ModelResourceLocation, UnbakedModel>();
++        var groups = FbBake.plain(top, raw, others);
++        boolean good;
++        Map fastParts = new ConcurrentHashMap<>(1 << 16), fastDone = new ConcurrentHashMap<>(1 << 17), all = new ConcurrentHashMap<>(raw);
++        try {
++            unbakedCache = all; bakedCache = fastParts; bakedTopLevelModels = fastDone;
++            good = FbBake.run(groups, one, fastDone);
++        } finally { unbakedCache = raw; bakedCache = parts; bakedTopLevelModels = done; }
++        if (good) { parts.putAll(fastParts); done.putAll(fastDone); others.forEach(one); } else original.call(top, one);
++        FbBake.told(top.size() - others.size(), others.size(), began);
++        if (FbBake.CHECK) {
++            Map slowParts = new HashMap<>(), slowDone = new HashMap<>();
++            try { bakedCache = slowParts; bakedTopLevelModels = slowDone; original.call(top, one); } finally { bakedCache = parts; bakedTopLevelModels = done; }
++            FbBake.compare("partes", parts, slowParts);
++            FbBake.compare("prontos", done, slowDone);
++        }
++        FbBake.forget();
++    }
++}
+diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PlainAttributeMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PlainAttributeMixin.java
+new file mode 100644
+index 0000000..4048860
+--- /dev/null
++++ b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PlainAttributeMixin.java
+@@ -0,0 +1,18 @@
++package com.com.toin.tpirateswg.tpirateswg.mixin;
++
++import net.minecraft.world.entity.ai.attributes.AttributeInstance;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++/**
++ * O ModernFix guarda uma copia so de cada atributo de bicho igual. Com o Puffish Attributes cada comparacao virou uma busca no registro, e a economia
++ * de memoria, pequena, custava de dois a tres segundos da abertura. Os atributos sao os mesmos; so deixam de ser divididos.
++ */
++@Pseudo @Mixin(targets = "org.embeddedt.modernfix.entity.AttributeInstanceTemplates", remap = false)
++public class PlainAttributeMixin {
++    @Inject(method = "intern", at = @At("HEAD"), cancellable = true, require = 0)
++    private static void tpirateswg$asIs(AttributeInstance a, CallbackInfoReturnable<AttributeInstance> ci) { ci.setReturnValue(a); }
++}
 diff --git a/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PunchyArmsMixin.java b/src/main/java/com/com/toin/tpirateswg/tpirateswg/mixin/PunchyArmsMixin.java
 new file mode 100644
 index 0000000..3826778
@@ -1377,18 +1975,19 @@ index 0000000..7b49a00
 +    tint = vec4(color, Day.a * 0.86 * (1.0 - smoothstep(0.62, 0.97, d)));
 +}
 diff --git a/src/main/resources/tpirateswg.mixins.json b/src/main/resources/tpirateswg.mixins.json
-index 0c3c14d..c7088b3 100644
+index 0c3c14d..a2b0321 100644
 --- a/src/main/resources/tpirateswg.mixins.json
 +++ b/src/main/resources/tpirateswg.mixins.json
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,8 @@
    "package": "com.com.toin.tpirateswg.tpirateswg.mixin",
    "compatibilityLevel": "JAVA_21",
    "mixins": [
++    "PlainAttributeMixin",
 +    "SafeListenersMixin",
      "LateSaveMixin",
      "LatePlayerMixin",
      "CarvedChunkMixin",
-@@ -14,9 +15,11 @@
+@@ -14,9 +16,11 @@
      "PhysicsStepMixin",
      "StepChunkMixin",
      "BackSlotMixin",
@@ -1400,7 +1999,7 @@ index 0c3c14d..c7088b3 100644
      "ArrivalTickMixin",
      "ArrivalWaitMixin",
      "ChunkWaitMixin",
-@@ -82,10 +85,12 @@
+@@ -82,10 +86,12 @@
      "SurfaceSequenceMixin"
    ],
    "client": [
@@ -1413,7 +2012,15 @@ index 0c3c14d..c7088b3 100644
      "GlassRestMixin",
      "HandDepthMixin",
      "OutlineRestMixin",
-@@ -97,6 +102,11 @@
+@@ -93,10 +99,19 @@
+     "AtlasDoneMixin",
+     "SodiumPixelsMixin",
+     "SharedModelMixin",
++    "HeadStartMixin",
++    "CanopyMixin",
++    "ManyHandsMixin",
++    "LaterFacesMixin",
+     "EmiQuietMixin",
      "LaterDripMixin",
      "DryHoldMixin",
      "HotspotReachMixin",
