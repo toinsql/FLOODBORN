@@ -44,7 +44,7 @@ Pacote inteiro, mundo novo, antes e depois ao mesmo tempo, 2 núcleos para cada.
 
 ## Segunda rodada: Batata ainda mais leve (02/01/2027)
 
-O mesmo notebook ficou entre 14 e 23 quadros no Batata, em 1280x649. Pelos números do vídeo, quem segurava o jogo era o processador: desenho e servidor do mundo local estavam lentos juntos.
+O mesmo notebook ficou entre 12 e 23 quadros no Batata, em 1280x649. Pelos números do vídeo, quem segurava o jogo era o processador: desenho e servidor do mundo local estavam lentos juntos.
 
 | Parte | Mudança no Batata |
 |---|---|
